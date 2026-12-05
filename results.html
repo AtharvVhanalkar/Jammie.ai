@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,10 +9,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
-    rel="stylesheet"
-  />
+    rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <div class="page-shell">
     <!-- subtle tonal checkered canvas -->
@@ -22,23 +23,13 @@
       <nav class="navbar-pill" aria-label="primary navigation">
         <a href="index.html" class="brand-link" aria-label="jammie home">
           <span class="brand-mark" aria-hidden="true">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <rect x="6" y="4" width="12" height="3" rx="1.5" fill="#FDFBF2" />
               <rect x="5" y="8" width="14" height="12" rx="3.5" fill="#FDFBF2" />
               <circle cx="9.5" cy="13.5" r="1.25" fill="#D8162C" />
               <circle cx="14.5" cy="13.5" r="1.25" fill="#D8162C" />
-              <path
-                d="M9.5 16.5C10.3 17.5 13.7 17.5 14.5 16.5"
-                stroke="#D8162C"
-                stroke-width="1.6"
-                stroke-linecap="round"
-              />
+              <path d="M9.5 16.5C10.3 17.5 13.7 17.5 14.5 16.5" stroke="#D8162C" stroke-width="1.6"
+                stroke-linecap="round" />
             </svg>
           </span>
           <span class="brand-name">jammie</span>
@@ -76,6 +67,23 @@
               <div class="skeleton-line skeleton-line-md"></div>
               <div class="skeleton-line skeleton-line-sm"></div>
             </div>
+          </div>
+
+          <div class="roast-share-row">
+            <span class="roast-share-label">share it with you competitor </span>
+            <button type="button" class="share-trigger" id="share-trigger" aria-haspopup="dialog" aria-expanded="false"
+              aria-controls="share-sheet">
+              <svg class="share-trigger-icon" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true">
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+              </svg>
+              <span>share</span>
+            </button>
           </div>
         </section>
 
@@ -179,16 +187,8 @@
     <!-- bottom sweeping cream arch + back CTA -->
     <section class="cream-arch-section" aria-label="actions">
       <div class="cream-arch-inner">
-        <svg
-          class="cream-arch-svg"
-          viewBox="0 0 1440 120"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M0,115 Q720,-45 1440,115 L1440,120 L0,120 Z"
-            fill="#FDFBF2"
-          />
+        <svg class="cream-arch-svg" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,115 Q720,-45 1440,115 L1440,120 L0,120 Z" fill="#FDFBF2" />
         </svg>
 
         <div class="cream-arch-body">
@@ -206,8 +206,137 @@
       <a href="#terms" class="footer-link">terms</a>
       <a href="#data-deletion" class="footer-link">data deletion</a>
     </footer>
+
+    <!-- native-style share sheet modal -->
+    <div class="share-sheet-backdrop" id="share-sheet-backdrop" hidden>
+      <div class="share-sheet" id="share-sheet" role="dialog" aria-modal="true" aria-labelledby="share-sheet-title">
+        <div class="share-sheet-grabber" aria-hidden="true"></div>
+        <div class="share-sheet-header">
+          <button type="button" class="share-sheet-cancel" id="share-sheet-close">cancel</button>
+          <div class="share-sheet-heading">
+            <h3 class="share-sheet-title" id="share-sheet-title">share score</h3>
+            <p class="share-sheet-subtitle" id="share-sheet-subtitle">jammie content score</p>
+          </div>
+          <span class="share-sheet-spacer" aria-hidden="true"></span>
+        </div>
+
+        <div class="share-preview-card" aria-label="shared item preview">
+          <div class="share-preview-badge" id="share-preview-score">--%</div>
+          <div class="share-preview-meta">
+            <p class="share-preview-account" id="share-preview-account">jammie content scorecard</p>
+            <p class="share-preview-niche" id="share-preview-niche">ready to share</p>
+          </div>
+        </div>
+
+        <div class="share-platforms-box">
+          <p class="share-platforms-heading">share via</p>
+          <div class="share-sheet-grid" role="list">
+          <button type="button" class="share-tile" data-platform="whatsapp" role="listitem">
+            <span class="share-tile-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+              </svg>
+            </span>
+            <span class="share-tile-label">whatsapp</span>
+          </button>
+
+          <button type="button" class="share-tile" data-platform="instagram" role="listitem">
+            <span class="share-tile-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+              </svg>
+            </span>
+            <span class="share-tile-label">instagram</span>
+          </button>
+
+          <button type="button" class="share-tile" data-platform="facebook" role="listitem">
+            <span class="share-tile-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+              </svg>
+            </span>
+            <span class="share-tile-label">facebook</span>
+          </button>
+
+          <button type="button" class="share-tile" data-platform="linkedin" role="listitem">
+            <span class="share-tile-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                <rect x="2" y="9" width="4" height="12" />
+                <circle cx="4" cy="4" r="2" />
+              </svg>
+            </span>
+            <span class="share-tile-label">linkedin</span>
+          </button>
+
+          <button type="button" class="share-tile" data-platform="x" role="listitem">
+            <span class="share-tile-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4l16 16" />
+                <path d="M20 4L4 20" />
+              </svg>
+            </span>
+            <span class="share-tile-label">x / twitter</span>
+          </button>
+
+          <button type="button" class="share-tile" data-platform="telegram" role="listitem">
+            <span class="share-tile-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 2L11 13" />
+                <path d="M22 2l-7 20-4-9-9-4 20-7z" />
+              </svg>
+            </span>
+            <span class="share-tile-label">telegram</span>
+          </button>
+
+          <button type="button" class="share-tile" data-platform="email" role="listitem">
+            <span class="share-tile-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="M22 7l-10 7L2 7" />
+              </svg>
+            </span>
+            <span class="share-tile-label">email</span>
+          </button>
+
+          <button type="button" class="share-tile" data-platform="copy" role="listitem">
+            <span class="share-tile-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+            </span>
+            <span class="share-tile-label">copy link</span>
+          </button>
+        </div>
+        </div>
+
+        <div class="share-sheet-footer">
+          <div class="share-sheet-footer-actions">
+            <button type="button" class="share-sheet-native" id="share-copy-summary">
+              copy roast summary
+            </button>
+            <button type="button" class="share-sheet-native" id="share-sheet-native">
+              more share options
+            </button>
+          </div>
+          <span class="share-sheet-status" id="share-sheet-status" role="status" aria-live="polite" hidden></span>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="results.js"></script>
 </body>
+
 </html>

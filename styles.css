@@ -693,6 +693,409 @@ body {
   text-transform: lowercase;
 }
 
+/* roast share action row */
+.roast-share-row {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 2px 4px 0;
+}
+
+.roast-share-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--cream);
+  opacity: 0.92;
+  text-transform: lowercase;
+}
+
+.share-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  border: 1px solid rgba(253, 251, 242, 0.34);
+  background: rgba(30, 25, 24, 0.28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--cream);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(30, 25, 24, 0.16), inset 0 1px 0 rgba(253, 251, 242, 0.14);
+  transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.share-trigger:hover,
+.share-trigger:focus-visible,
+.share-trigger[aria-expanded="true"] {
+  outline: none;
+  background: var(--espresso);
+  border-color: rgba(253, 251, 242, 0.28);
+  box-shadow: 0 8px 22px rgba(30, 25, 24, 0.26);
+}
+
+.share-trigger:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* native-style share sheet modal */
+.share-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(20, 14, 14, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  animation: shareBackdropIn 0.18s ease;
+}
+
+.share-sheet-backdrop[hidden] {
+  display: none;
+}
+
+@keyframes shareBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.share-sheet {
+  --pointer-x: 50%;
+  --pointer-y: 0%;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 440px;
+  background-color: transparent;
+  color: var(--cream);
+  border-radius: 26px;
+  padding: 10px 20px 20px;
+  border: 1px solid rgba(253, 251, 242, 0.22);
+  box-shadow: inset 0 1px 0 rgba(253, 251, 242, 0.22);
+  animation: shareSheetIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.share-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    280px circle at var(--pointer-x) var(--pointer-y),
+    rgba(253, 251, 242, 0.1),
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+}
+
+.share-sheet:hover::before {
+  opacity: 1;
+}
+
+@keyframes shareSheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.share-sheet-grabber {
+  width: 38px;
+  height: 4px;
+  border-radius: 9999px;
+  background-color: rgba(253, 251, 242, 0.3);
+  margin: 0 auto 12px;
+}
+
+.share-sheet-header {
+  display: grid;
+  grid-template-columns: 64px 1fr 64px;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(253, 251, 242, 0.14);
+}
+
+.share-sheet-cancel {
+  justify-self: start;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 9999px;
+  background: rgba(253, 251, 242, 0.12);
+  color: var(--cream);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: lowercase;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.share-sheet-cancel:hover,
+.share-sheet-cancel:focus-visible {
+  outline: none;
+  background: rgba(253, 251, 242, 0.22);
+}
+
+.share-sheet-heading {
+  text-align: center;
+  min-width: 0;
+}
+
+.share-sheet-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: lowercase;
+}
+
+.share-sheet-subtitle {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgba(253, 251, 242, 0.68);
+  text-transform: lowercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+.share-preview-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background-color: transparent;
+  border: 1px solid rgba(253, 251, 242, 0.18);
+}
+
+.share-preview-badge {
+  min-width: 52px;
+  height: 52px;
+  padding: 0 10px;
+  border-radius: 14px;
+  background-color: var(--bg-red);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.375rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.share-preview-meta {
+  min-width: 0;
+  text-align: left;
+}
+
+.share-preview-account {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--cream);
+  text-transform: lowercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.share-preview-niche {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgba(253, 251, 242, 0.68);
+  text-transform: lowercase;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.share-platforms-box {
+  margin-top: 14px;
+  padding: 12px 10px 8px;
+  border-radius: 20px;
+  background-color: transparent;
+  border: 1px solid rgba(253, 251, 242, 0.16);
+}
+
+.share-platforms-heading {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: rgba(253, 251, 242, 0.68);
+  text-transform: lowercase;
+  padding: 0 6px 8px;
+  text-align: left;
+}
+
+.share-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 6px;
+  padding: 4px 0 6px;
+}
+
+.share-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--cream);
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: transform 0.16s ease-out, background-color 0.16s ease-out;
+}
+
+.share-tile:hover,
+.share-tile:focus-visible {
+  outline: none;
+  background-color: rgba(253, 251, 242, 0.08);
+  transform: translateY(-2px);
+}
+
+.share-tile:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.share-tile-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(150, 148, 148, 0.42);
+  background-color: transparent;
+  color: var(--cream);
+  transition: border-color 0.16s ease-out, box-shadow 0.16s ease-out, transform 0.16s ease-out;
+}
+
+.share-tile:hover .share-tile-icon,
+.share-tile:focus-visible .share-tile-icon {
+  border-color: rgba(253, 251, 242, 0.65);
+  box-shadow: 0 0 0 1px rgba(253, 251, 242, 0.18), 0 8px 18px rgba(18, 12, 12, 0.24);
+}
+
+.share-tile[data-copied="true"] .share-tile-icon {
+  border-color: rgba(253, 251, 242, 0.85);
+  box-shadow: 0 0 0 1px rgba(253, 251, 242, 0.28);
+}
+
+.share-tile-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: lowercase;
+  text-align: center;
+}
+
+.share-sheet-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(253, 251, 242, 0.14);
+}
+
+.share-sheet-footer-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.share-sheet-native {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid rgba(253, 251, 242, 0.24);
+  border-radius: 9999px;
+  background-color: transparent;
+  color: var(--cream);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: lowercase;
+  cursor: pointer;
+  transition: background-color 0.16s ease-out, border-color 0.16s ease-out;
+}
+
+.share-sheet-native:hover,
+.share-sheet-native:focus-visible {
+  outline: none;
+  background-color: rgba(253, 251, 242, 0.12);
+  border-color: rgba(253, 251, 242, 0.42);
+}
+
+.share-sheet-status {
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background-color: rgba(30, 25, 24, 0.85);
+  border: 1px solid rgba(253, 251, 242, 0.22);
+  color: var(--cream);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: lowercase;
+  animation: shareBackdropIn 0.16s ease-out;
+}
+
+.share-sheet-status[hidden] {
+  display: none;
+}
+
+@media (min-width: 641px) {
+  .share-sheet-backdrop {
+    align-items: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .share-sheet-footer-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .share-sheet-backdrop,
+  .share-sheet,
+  .share-sheet::before,
+  .share-tile,
+  .share-tile-icon,
+  .share-sheet-native,
+  .share-sheet-status {
+    animation: none;
+    transition: none;
+  }
+}
+
 .section-heading-wrap {
   width: 100%;
   display: flex;
@@ -886,6 +1289,18 @@ body {
 
   .link-chip-value {
     max-width: 180px;
+  }
+
+  .roast-share-row {
+    gap: 8px;
+  }
+
+  .share-sheet {
+    padding: 10px 14px 18px;
+  }
+
+  .share-sheet-grid {
+    gap: 12px 4px;
   }
 
   .footer-pill {
