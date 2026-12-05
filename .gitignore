@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+backend/cache.db
+.env
+.venv/
+.DS_Store

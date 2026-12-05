@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <div class="page-shell">
@@ -42,6 +42,7 @@
             </svg>
           </span>
           <span class="brand-name">jammie</span>
+          <span class="brand-badge">roast lab</span>
         </a>
       </nav>
     </header>
@@ -49,6 +50,132 @@
     <!-- centered hero section -->
     <main class="hero">
       <div class="hero-content">
+        <!-- interactive jam bottle mascot with smiling droplets -->
+        <button
+          type="button"
+          id="jam-mascot"
+          class="jam-mascot"
+          aria-label="click the jam bottle"
+          data-flavor="honey"
+          data-mood="happy"
+        >
+          <svg
+            class="jam-mascot-svg"
+            width="184"
+            height="184"
+            viewBox="0 0 220 220"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <!-- smiling droplets floating around the jar -->
+            <g class="jam-droplet jam-droplet-1">
+              <path
+                d="M34 62C34 62 20 79 20 88C20 95.7 26.3 102 34 102C41.7 102 48 95.7 48 88C48 79 34 62 34 62Z"
+                fill="var(--jam-color, #F5A623)"
+                stroke="#1E1918"
+                stroke-width="3.5"
+                stroke-linejoin="round"
+              />
+              <circle cx="29.5" cy="87" r="1.8" fill="#1E1918" />
+              <circle cx="38.5" cy="87" r="1.8" fill="#1E1918" />
+              <path d="M30 91.5C31.5 94 36.5 94 38 91.5" stroke="#1E1918" stroke-width="2" stroke-linecap="round" />
+            </g>
+
+            <g class="jam-droplet jam-droplet-2">
+              <path
+                d="M186 48C186 48 174 63 174 71C174 77.6 179.4 83 186 83C192.6 83 198 77.6 198 71C198 63 186 48 186 48Z"
+                fill="var(--jam-color, #F5A623)"
+                stroke="#1E1918"
+                stroke-width="3.5"
+                stroke-linejoin="round"
+              />
+              <circle cx="182" cy="70" r="1.6" fill="#1E1918" />
+              <circle cx="190" cy="70" r="1.6" fill="#1E1918" />
+              <path d="M182.5 74C184 76 188 76 189.5 74" stroke="#1E1918" stroke-width="1.8" stroke-linecap="round" />
+            </g>
+
+            <g class="jam-droplet jam-droplet-3">
+              <path
+                d="M188 128C188 128 177 141 177 148C177 154.1 181.9 159 188 159C194.1 159 199 154.1 199 148C199 141 188 128 188 128Z"
+                fill="var(--jam-color, #F5A623)"
+                stroke="#1E1918"
+                stroke-width="3.2"
+                stroke-linejoin="round"
+              />
+              <circle cx="184.5" cy="147" r="1.5" fill="#1E1918" />
+              <circle cx="191.5" cy="147" r="1.5" fill="#1E1918" />
+              <path d="M185 150.5C186.2 152.5 189.8 152.5 191 150.5" stroke="#1E1918" stroke-width="1.8" stroke-linecap="round" />
+            </g>
+
+            <!-- jar body -->
+            <g class="jam-jar-body">
+              <!-- outer jar glass -->
+              <rect x="54" y="64" width="112" height="126" rx="34" fill="#FDFBF2" stroke="#1E1918" stroke-width="6" />
+              <!-- jam fill -->
+              <path
+                class="jam-fill"
+                d="M62 92C76 86 90 96 110 92C130 88 144 96 158 92V156C158 170.359 146.359 182 132 182H88C73.6406 182 62 170.359 62 156V92Z"
+                fill="var(--jam-color, #F5A623)"
+              />
+              <!-- glossy highlight -->
+              <rect x="70" y="102" width="10" height="54" rx="5" fill="rgba(253, 251, 242, 0.35)" />
+
+              <!-- eyes / glasses -->
+              <circle cx="91" cy="108" r="17" fill="#FDFBF2" stroke="#1E1918" stroke-width="5" />
+              <circle cx="129" cy="108" r="17" fill="#FDFBF2" stroke="#1E1918" stroke-width="5" />
+              <line x1="108" y1="108" x2="112" y2="108" stroke="#1E1918" stroke-width="5" stroke-linecap="round" />
+              <circle class="jam-pupil" cx="94" cy="108" r="6.5" fill="#1E1918" />
+              <circle class="jam-pupil" cx="132" cy="108" r="6.5" fill="#1E1918" />
+              <circle cx="96.5" cy="105" r="2.2" fill="#FDFBF2" />
+              <circle cx="134.5" cy="105" r="2.2" fill="#FDFBF2" />
+
+              <!-- expression 1: happy wide smile (default) -->
+              <g class="jam-mouth jam-mouth-happy">
+                <path
+                  d="M84 136C84 134.343 85.3431 133 87 133H133C134.657 133 136 134.343 136 136C136 152 124.5 163 110 163C95.5 163 84 152 84 136Z"
+                  fill="#1E1918"
+                />
+                <path d="M90 136H130V143C130 144.657 128.657 146 127 146H93C91.3431 146 90 144.657 90 143V136Z" fill="#FDFBF2" />
+                <path d="M98 154C101 150 119 150 122 154C119 158 114.5 160 110 160C105.5 160 101 158 98 154Z" fill="#D8162C" />
+              </g>
+
+              <!-- expression 2: big laugh -->
+              <g class="jam-mouth jam-mouth-laugh">
+                <path
+                  d="M80 134C80 131.791 81.7909 130 84 130H136C138.209 130 140 131.791 140 134C140 155 127 168 110 168C93 168 80 155 80 134Z"
+                  fill="#1E1918"
+                />
+                <path d="M87 133H133V142C133 143.657 131.657 145 130 145H90C88.3431 145 87 143.657 87 142V133Z" fill="#FDFBF2" />
+                <ellipse cx="110" cy="157" rx="14" ry="7" fill="#D8162C" />
+              </g>
+
+              <!-- expression 3: cheeky grin -->
+              <g class="jam-mouth jam-mouth-cheeky">
+                <path
+                  d="M86 140C93 153 127 153 134 140"
+                  stroke="#1E1918"
+                  stroke-width="6"
+                  stroke-linecap="round"
+                />
+                <path d="M118 148C122 156 130 154 129 145" fill="#D8162C" stroke="#1E1918" stroke-width="3.5" stroke-linejoin="round" />
+              </g>
+
+              <!-- expression 4: excited wow -->
+              <g class="jam-mouth jam-mouth-wow">
+                <ellipse cx="110" cy="147" rx="14" ry="16" fill="#1E1918" />
+                <ellipse cx="110" cy="154" rx="9" ry="5" fill="#D8162C" />
+              </g>
+            </g>
+
+            <!-- jar lid -->
+            <g class="jam-lid">
+              <rect x="66" y="34" width="88" height="28" rx="10" fill="#FDFBF2" stroke="#1E1918" stroke-width="6" />
+              <line x1="82" y1="45" x2="118" y2="45" stroke="#1E1918" stroke-width="4.5" stroke-linecap="round" opacity="0.25" />
+            </g>
+          </svg>
+        </button>
+
         <h1 class="hero-title">how good is your content, really?</h1>
         <p class="hero-subtitle">
           drop your instagram or youtube link. we'll score your reels &amp; posts out of 100%.
@@ -72,6 +199,16 @@
               class="url-input"
               aria-describedby="url-feedback"
             />
+            <span class="platform-badge" id="platform-badge" hidden></span>
+            <button
+              type="button"
+              id="clear-url-btn"
+              class="input-clear-btn"
+              aria-label="clear url"
+              hidden
+            >
+              ×
+            </button>
             <span class="required-star" aria-hidden="true" title="required">*</span>
           </div>
 
@@ -159,15 +296,24 @@
       </div>
     </section>
 
+    <!-- info popover for footer links -->
+    <div class="info-popover" id="info-popover" role="dialog" aria-modal="false" aria-labelledby="info-popover-title" hidden>
+      <div class="info-popover-header">
+        <span class="info-popover-title" id="info-popover-title">what is jammie?</span>
+        <button type="button" class="info-popover-close" id="info-popover-close" aria-label="close">×</button>
+      </div>
+      <p class="info-popover-body" id="info-popover-body"></p>
+    </div>
+
     <!-- bottom-right floating footer pill -->
     <footer class="footer-pill" aria-label="legal and info links">
-      <a href="#what-is-jammie" class="footer-link">what is jammie?</a>
-      <a href="#privacy" class="footer-link">privacy</a>
-      <a href="#terms" class="footer-link">terms</a>
-      <a href="#data-deletion" class="footer-link">data deletion</a>
+      <a href="#what-is-jammie" class="footer-link" data-info="what-is-jammie">what is jammie?</a>
+      <a href="#privacy" class="footer-link" data-info="privacy">privacy</a>
+      <a href="#terms" class="footer-link" data-info="terms">terms</a>
+      <a href="#data-deletion" class="footer-link" data-info="data-deletion">data deletion</a>
     </footer>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
