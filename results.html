@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
 </head>
 <body>
   <div class="page-shell">
@@ -42,6 +42,7 @@
             </svg>
           </span>
           <span class="brand-name">jammie</span>
+          <span class="brand-badge">roast lab</span>
         </a>
       </nav>
     </header>
@@ -63,10 +64,14 @@
 
         <!-- 1. overall percentage + roast skeleton -->
         <section class="skeleton-section" aria-label="overall score and roast">
-          <p class="results-kicker">overall score</p>
+          <div class="score-kicker-row">
+            <p class="results-kicker">overall score</p>
+            <span class="status-pill" id="roast-status-pill">roast slot ready</span>
+          </div>
           <div class="score-number skeleton-score" id="overall-score">--%</div>
 
-          <div class="roast-card">
+          <div class="roast-card" id="roast-card" data-heat="medium">
+            <span class="roast-quote-mark" aria-hidden="true">“</span>
             <div class="section-header-row">
               <span class="section-tag">roast</span>
               <span class="section-hint">don't take it seriously</span>
@@ -87,37 +92,49 @@
           </div>
 
           <div class="scorecard-grid">
-            <div class="scorecard-item">
+            <button type="button" class="scorecard-item" aria-pressed="false">
               <div class="scorecard-top">
                 <span class="scorecard-label">hook strength</span>
                 <span class="scorecard-pct">--%</span>
               </div>
+              <div class="scorecard-meter" aria-hidden="true">
+                <span class="scorecard-meter-fill"></span>
+              </div>
               <div class="skeleton-line skeleton-line-md"></div>
-            </div>
+            </button>
 
-            <div class="scorecard-item">
+            <button type="button" class="scorecard-item" aria-pressed="false">
               <div class="scorecard-top">
                 <span class="scorecard-label">pacing &amp; retention</span>
                 <span class="scorecard-pct">--%</span>
               </div>
+              <div class="scorecard-meter" aria-hidden="true">
+                <span class="scorecard-meter-fill"></span>
+              </div>
               <div class="skeleton-line skeleton-line-md"></div>
-            </div>
+            </button>
 
-            <div class="scorecard-item">
+            <button type="button" class="scorecard-item" aria-pressed="false">
               <div class="scorecard-top">
                 <span class="scorecard-label">brand &amp; niche fit</span>
                 <span class="scorecard-pct">--%</span>
               </div>
+              <div class="scorecard-meter" aria-hidden="true">
+                <span class="scorecard-meter-fill"></span>
+              </div>
               <div class="skeleton-line skeleton-line-md"></div>
-            </div>
+            </button>
 
-            <div class="scorecard-item">
+            <button type="button" class="scorecard-item" aria-pressed="false">
               <div class="scorecard-top">
                 <span class="scorecard-label">cta &amp; conversion</span>
                 <span class="scorecard-pct">--%</span>
               </div>
+              <div class="scorecard-meter" aria-hidden="true">
+                <span class="scorecard-meter-fill"></span>
+              </div>
               <div class="skeleton-line skeleton-line-md"></div>
-            </div>
+            </button>
           </div>
         </section>
 
@@ -125,52 +142,90 @@
         <section class="skeleton-section" aria-label="7 day action plan">
           <div class="section-heading-wrap">
             <h2 class="section-heading">7-day fix plan</h2>
-            <span class="section-sub">daily action checklist</span>
+            <div class="plan-header-actions">
+              <button type="button" class="plan-reset-btn" id="plan-reset-btn" hidden>reset</button>
+              <span class="section-sub plan-progress" id="plan-progress">0 / 7 done</span>
+            </div>
           </div>
 
-          <div class="plan-list">
-            <div class="plan-row">
+          <div class="plan-list" id="plan-list">
+            <button type="button" class="plan-row" aria-pressed="false">
+              <span class="plan-check" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 12.5L9.5 17L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
               <span class="day-pill">day 1</span>
               <div class="plan-skeleton-wrap">
                 <div class="skeleton-line skeleton-line-lg"></div>
               </div>
-            </div>
-            <div class="plan-row">
+            </button>
+            <button type="button" class="plan-row" aria-pressed="false">
+              <span class="plan-check" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 12.5L9.5 17L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
               <span class="day-pill">day 2</span>
               <div class="plan-skeleton-wrap">
                 <div class="skeleton-line skeleton-line-md"></div>
               </div>
-            </div>
-            <div class="plan-row">
+            </button>
+            <button type="button" class="plan-row" aria-pressed="false">
+              <span class="plan-check" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 12.5L9.5 17L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
               <span class="day-pill">day 3</span>
               <div class="plan-skeleton-wrap">
                 <div class="skeleton-line skeleton-line-lg"></div>
               </div>
-            </div>
-            <div class="plan-row">
+            </button>
+            <button type="button" class="plan-row" aria-pressed="false">
+              <span class="plan-check" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 12.5L9.5 17L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
               <span class="day-pill">day 4</span>
               <div class="plan-skeleton-wrap">
                 <div class="skeleton-line skeleton-line-md"></div>
               </div>
-            </div>
-            <div class="plan-row">
+            </button>
+            <button type="button" class="plan-row" aria-pressed="false">
+              <span class="plan-check" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 12.5L9.5 17L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
               <span class="day-pill">day 5</span>
               <div class="plan-skeleton-wrap">
                 <div class="skeleton-line skeleton-line-lg"></div>
               </div>
-            </div>
-            <div class="plan-row">
+            </button>
+            <button type="button" class="plan-row" aria-pressed="false">
+              <span class="plan-check" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 12.5L9.5 17L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
               <span class="day-pill">day 6</span>
               <div class="plan-skeleton-wrap">
                 <div class="skeleton-line skeleton-line-md"></div>
               </div>
-            </div>
-            <div class="plan-row">
+            </button>
+            <button type="button" class="plan-row" aria-pressed="false">
+              <span class="plan-check" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 12.5L9.5 17L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
               <span class="day-pill">day 7</span>
               <div class="plan-skeleton-wrap">
                 <div class="skeleton-line skeleton-line-lg"></div>
               </div>
-            </div>
+            </button>
           </div>
         </section>
       </div>
@@ -208,6 +263,6 @@
     </footer>
   </div>
 
-  <script src="results.js"></script>
+  <script src="results.js?v=2"></script>
 </body>
 </html>
