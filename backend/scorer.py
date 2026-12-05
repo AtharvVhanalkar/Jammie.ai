@@ -1,4 +1,4 @@
-"""Scoring, targeted roast, and 7-day fix plan generator."""
+"""Deterministic rubric scoring, plain-language evidence notes, roast, and 7-day plan."""
 
 from __future__ import annotations
 
@@ -12,11 +12,11 @@ from backend.normalizer import NormalizedTarget
 JAMMIE_URL = "https://jammie.ai"
 
 _HOOK_PATTERNS = re.compile(
-    r"(\?|!|how to|why |stop |don't |secret|mistake|truth|wait until|pov:|3 |5 |7 |tested|unpopular)",
+    r"(\?|!|how to|why |stop |don't |never |secret|mistake|truth|wait until|pov:|3 |5 |7 |tested|unpopular|nobody talks)",
     re.IGNORECASE,
 )
-_CTA_PATTERNS = re.compile(
-    r"(comment|dm |link in bio|save this|share|follow|shop|grab|drop|click|subscribe|waitlist|order|book)",
+_NEXT_STEP_PATTERNS = re.compile(
+    r"(comment|dm |message us|link in bio|save this|share|follow|shop|grab|drop|click|subscribe|waitlist|order|book|try |get yours)",
     re.IGNORECASE,
 )
 
@@ -38,8 +38,8 @@ _NICHE_KEYWORDS: dict[str, tuple[str, ...]] = {
         "coach", "gym", "habit", "strength", "run", "mindset",
     ),
     "saas & tech": (
-        "workflow", "ai", "automate", "demo", "feature", "founder",
-        "build", "launch", "tool", "app", "api", "productivity",
+        "workflow", "software", "automate", "demo", "feature", "founder",
+        "build", "launch", "tool", "app", "productivity",
     ),
     "local business": (
         "local", "visit", "book", "appointment", "hours", "team",
@@ -52,7 +52,7 @@ _NICHE_KEYWORDS: dict[str, tuple[str, ...]] = {
 }
 
 
-def _clamp(value: float, low: int = 28, high: int = 94) -> int:
+def _clamp(value: float, low: int = 24, high: int = 95) -> int:
     return max(low, min(high, int(round(value))))
 
 
@@ -62,67 +62,130 @@ def _stable_offset(seed: str, salt: str, spread: int = 7) -> int:
     return (num % (2 * spread + 1)) - spread
 
 
-def _score_metrics(
+def compute_overall_score(scorecard: dict[str, int]) -> int:
+    """Deterministic weighted overall score computed strictly from the 4 metrics."""
+    return _clamp(
+        scorecard["hook_strength"] * 0.28
+        + scorecard["pacing_retention"] * 0.26
+        + scorecard["brand_niche_fit"] * 0.24
+        + scorecard["cta_conversion"] * 0.22,
+        low=25,
+        high=96,
+    )
+
+
+def score_with_rubric(
     target: NormalizedTarget,
     business_type: str,
     profile: FetchedProfile,
-) -> dict[str, int]:
-    seed = f"{target.cache_key}:{business_type.lower()}"
+) -> tuple[dict[str, int], dict[str, str]]:
+    """Compute 4 metric scores (0-100) and plain-language evidence notes."""
+    clean_type = (business_type or "other").strip().lower()
+    seed = f"{target.cache_key}:{clean_type}"
     reels = profile.reels
     captions = [r.caption for r in reels if r.caption]
     combined_text = " ".join([profile.bio, *captions]).lower()
+    niche_words = _NICHE_KEYWORDS.get(clean_type, ())
 
     if profile.data_mode == "live" and reels:
-        # Hook strength from opening lines + hook triggers
-        hook_hits = sum(
-            1 for c in captions if _HOOK_PATTERNS.search(c[:110])
-        )
+        n_reels = len(reels)
+        n_caps = max(len(captions), 1)
+        hook_hits = sum(1 for c in captions if _HOOK_PATTERNS.search(c[:110]))
         short_openers = sum(
             1 for c in captions if c and len(c.splitlines()[0]) <= 72
         )
-        hook_raw = 46 + (hook_hits / max(len(captions), 1)) * 34 + (short_openers / max(len(captions), 1)) * 12
+        hook_score = _clamp(
+            44 + (hook_hits / n_caps) * 36 + (short_openers / n_caps) * 14
+        )
+        hook_note = (
+            f"{hook_hits} of {n_caps} fetched reels open with an attention-grabbing line; "
+            f"{short_openers} of {n_caps} keep the first line under 72 characters."
+        )
 
-        # Pacing & retention from reel durations (15-35s sweet spot) + count
         durations = [r.duration_sec for r in reels if r.duration_sec is not None]
         if durations:
-            sweet_spot = sum(1 for d in durations if 12 <= d <= 38)
-            pacing_raw = 48 + (sweet_spot / len(durations)) * 36
+            sweet = sum(1 for d in durations if 12 <= d <= 38)
+            avg_dur = round(sum(durations) / len(durations))
+            pacing_score = _clamp(46 + (sweet / len(durations)) * 38)
+            pacing_note = (
+                f"{sweet} of {len(durations)} fetched reels run between 12 and 38 seconds "
+                f"(average length is {avg_dur} seconds)."
+            )
         else:
-            pacing_raw = 54 + min(len(reels), 8) * 2.5
+            pacing_score = _clamp(52 + min(n_reels, 10) * 2.2)
+            pacing_note = (
+                f"checked {n_reels} fetched reels, though video length details were not exposed."
+            )
 
-        # Brand & niche fit from bio + niche keyword overlap
-        niche_words = _NICHE_KEYWORDS.get(business_type.lower(), ())
-        niche_hits = sum(1 for kw in niche_words if kw in combined_text)
+        matched_kw = [kw for kw in niche_words if kw in combined_text]
         bio_bonus = 10 if len(profile.bio.strip()) >= 20 else 0
-        fit_raw = 48 + min(niche_hits, 6) * 6 + bio_bonus
+        fit_score = _clamp(46 + min(len(matched_kw), 6) * 6.5 + bio_bonus)
+        if matched_kw:
+            fit_note = (
+                f"found {len(matched_kw)} {clean_type} words ({', '.join(matched_kw[:3])}) "
+                f"in your bio and captions."
+            )
+        else:
+            fit_note = (
+                f"your bio and captions rarely mention {clean_type} topics that buyers look for."
+            )
 
-        # CTA & conversion from CTA cues + external link
-        cta_hits = sum(1 for c in captions if _CTA_PATTERNS.search(c))
+        next_step_hits = sum(1 for c in captions if _NEXT_STEP_PATTERNS.search(c))
         link_bonus = 12 if profile.external_url else 0
-        cta_raw = 42 + (cta_hits / max(len(captions), 1)) * 34 + link_bonus
+        cta_score = _clamp(40 + (next_step_hits / n_caps) * 36 + link_bonus)
+        cta_note = (
+            f"{next_step_hits} of {n_caps} fetched reels tell viewers what to do next; "
+            f"{'a website link is in your bio.' if profile.external_url else 'no website link was found in your bio.'}"
+        )
     elif profile.data_mode == "partial" and combined_text.strip():
         hook_hits = len(_HOOK_PATTERNS.findall(combined_text))
-        cta_hits = len(_CTA_PATTERNS.findall(combined_text))
-        niche_words = _NICHE_KEYWORDS.get(business_type.lower(), ())
-        niche_hits = sum(1 for kw in niche_words if kw in combined_text)
+        next_step_hits = len(_NEXT_STEP_PATTERNS.findall(combined_text))
+        matched_kw = [kw for kw in niche_words if kw in combined_text]
 
-        hook_raw = 52 + min(hook_hits, 4) * 6 + _stable_offset(seed, "hook", 5)
-        pacing_raw = 55 + _stable_offset(seed, "pacing", 7)
-        fit_raw = 54 + min(niche_hits, 5) * 6 + _stable_offset(seed, "fit", 4)
-        cta_raw = 48 + min(cta_hits, 4) * 7 + (6 if profile.external_url else 0) + _stable_offset(seed, "cta", 5)
+        hook_score = _clamp(50 + min(hook_hits, 4) * 6 + _stable_offset(seed, "hook", 4))
+        pacing_score = _clamp(54 + _stable_offset(seed, "pacing", 6))
+        fit_score = _clamp(
+            52 + min(len(matched_kw), 5) * 6 + _stable_offset(seed, "fit", 4)
+        )
+        cta_score = _clamp(
+            46
+            + min(next_step_hits, 4) * 7
+            + (6 if profile.external_url else 0)
+            + _stable_offset(seed, "cta", 4)
+        )
+
+        hook_note = f"found {hook_hits} attention-grabbing phrase(s) in your public bio and video titles."
+        pacing_note = "only partial public profile details were visible, without full video lengths."
+        fit_note = (
+            f"your public bio and titles matched {len(matched_kw)} {clean_type} word(s)."
+            if matched_kw
+            else f"your public bio and titles lack clear {clean_type} words for new visitors."
+        )
+        cta_note = f"found {next_step_hits} clear next-step instruction(s) in the visible text."
     else:
-        # Resilient fallback: deterministic niche-aware baseline (no fabricated private stats)
-        hook_raw = 54 + _stable_offset(seed, "hook", 11)
-        pacing_raw = 57 + _stable_offset(seed, "pacing", 11)
-        fit_raw = 63 + _stable_offset(seed, "fit", 10)
-        cta_raw = 51 + _stable_offset(seed, "cta", 11)
+        hook_score = _clamp(52 + _stable_offset(seed, "hook", 10))
+        pacing_score = _clamp(56 + _stable_offset(seed, "pacing", 10))
+        fit_score = _clamp(62 + _stable_offset(seed, "fit", 9))
+        cta_score = _clamp(49 + _stable_offset(seed, "cta", 10))
 
-    return {
-        "hook_strength": _clamp(hook_raw),
-        "pacing_retention": _clamp(pacing_raw),
-        "brand_niche_fit": _clamp(fit_raw),
-        "cta_conversion": _clamp(cta_raw),
+        hook_note = "no public reels were retrieved, so this is scored from your account name and category baseline."
+        pacing_note = "no video lengths were retrieved, so this uses your category watch-through baseline."
+        fit_note = f"baseline {clean_type} match check because the live post feed could not be loaded."
+        cta_note = "no public captions were retrieved to check whether posts tell viewers what to do next."
+
+    scorecard = {
+        "hook_strength": hook_score,
+        "pacing_retention": pacing_score,
+        "brand_niche_fit": fit_score,
+        "cta_conversion": cta_score,
     }
+    notes = {
+        "hook_strength": hook_note,
+        "pacing_retention": pacing_note,
+        "brand_niche_fit": fit_note,
+        "cta_conversion": cta_note,
+    }
+    return scorecard, notes
 
 
 def _build_roast(
@@ -136,41 +199,45 @@ def _build_roast(
     second_key, second_val = ordered[1]
 
     labels = {
-        "hook_strength": "hook strength",
-        "pacing_retention": "pacing & retention",
-        "brand_niche_fit": "brand & niche fit",
-        "cta_conversion": "cta & conversion",
+        "hook_strength": "first 3 seconds attention",
+        "pacing_retention": "watch-through flow",
+        "brand_niche_fit": "audience & store match",
+        "cta_conversion": "clear next step for viewers",
     }
+
+    sample_opener = ""
+    if profile.reels and profile.reels[0].caption:
+        first_line = profile.reels[0].caption.splitlines()[0][:55].strip()
+        if first_line:
+            sample_opener = f' (opening with "{first_line}..." is not stopping anyone mid-scroll)'
 
     roast_lines = {
         "hook_strength": (
-            f"{target.handle} opens its {business_type} reels like a polite email—zero pattern interrupt in the first 2 seconds. "
-            f"At {weakest_val}%, viewers are scrolling before they even figure out what you sell."
+            f"{target.handle} opens its {business_type} videos like a terms-of-service update{sample_opener}. "
+            f"with {weakest_val}% on first 3 seconds attention, people swipe past before they even figure out what you offer."
         ),
         "pacing_retention": (
-            f"{target.handle} has great {business_type} potential, but the pacing ({weakest_val}%) feels like watching a loading bar. "
-            f"Too much setup before the payoff means retention drops right before the good part."
+            f"{target.handle}'s {business_type} videos move like a waiting room ({weakest_val}% watch-through flow). "
+            f"dragging out the setup is the fastest way to turn a decent idea into a two-second swipe-away."
         ),
         "brand_niche_fit": (
-            f"for a {business_type} account, {target.handle}'s feed ({weakest_val}% niche fit) reads a bit too generic—if we hid the logo, "
-            f"it could belong to three other brands in your category."
+            f"for a {business_type} account, {target.handle} sits at {weakest_val}% on audience & store match—hide the account name "
+            f"and this page could belong to almost any random business on the app."
         ),
         "cta_conversion": (
-            f"{target.handle} is doing all the filming work and then ghosting the viewer at the finish line ({weakest_val}% cta). "
-            f"people like the vibe, nod once, and leave without clicking, commenting, or buying."
+            f"{target.handle} does all the filming and then forgets to give viewers a clear next step ({weakest_val}%). "
+            f"people watch, shrug, and leave without commenting, visiting your website link, or buying."
         ),
     }
 
     lead = roast_lines[weakest_key]
     if second_val - weakest_val <= 6:
         lead += (
-            f" pair that with {labels[second_key]} at {second_val}% and you're leaving easy reach on the table."
+            f" pair that with {labels[second_key]} at {second_val}% and the feed has no momentum to push your posts."
         )
 
     if profile.data_mode == "fallback":
-        lead += " (scored from public handle signals & category benchmarks—instagram hid the live feed.)"
-    elif profile.data_mode == "partial":
-        lead += " (scored from public profile metadata & category benchmarks.)"
+        lead += " (instagram blocked live post loading, so this critique is based on your public account name and category baseline.)"
 
     return lead
 
@@ -185,20 +252,20 @@ def _build_seven_day_plan(
 
     metric_tasks: dict[str, list[str]] = {
         "hook_strength": [
-            f"rewrite the first 2 seconds of your next 3 {business_type} reels using bold on-screen curiosity hooks.",
-            "film 3 visual-first openers (product in hand, mid-action cut, or contrarian claim) with zero intro fluff.",
+            f"rewrite the first 3 seconds of your next 3 {business_type} videos with a direct question or bold claim.",
+            "reshoot 3 openings starting right in the middle of the action with large on-screen text and zero intro filler.",
         ],
         "pacing_retention": [
-            "cut dead air and tighten every scene change to 1.5–2.5 seconds so viewers never feel a lull.",
-            "restructure one 45s+ draft into a punchy 22-second story: problem in 3s, proof in 12s, payoff in 7s.",
+            "cut every silent pause and switch camera angles or shots every 2 seconds so viewers stay watching.",
+            "trim one long draft down to a tight 22-second story: problem in 3 seconds, proof in 12 seconds, payoff in 7 seconds.",
         ],
         "brand_niche_fit": [
-            f"lock in 3 repeatable {business_type} content pillars so every reel screams your niche within one frame.",
-            f"audit your bio and cover text so a first-time {business_type} buyer immediately knows why to follow.",
+            f"pick 3 repeatable {business_type} video formats so a brand-new viewer recognizes what you sell in one glance.",
+            f"rewrite your bio and video cover titles around one specific promise for your {business_type} customers.",
         ],
         "cta_conversion": [
-            "add one specific, low-friction cta to every caption & end-frame (e.g. comment a keyword or save for later).",
-            "pin your highest-converting reel and route viewers from comments straight to your link or waitlist.",
+            "add one clear next step at the end of every caption and video, like asking viewers to comment a word or save the post.",
+            "pin your clearest product video at the top of your profile and send commenters straight to your website link.",
         ],
     }
 
@@ -207,9 +274,9 @@ def _build_seven_day_plan(
         metric_tasks[weakest][1],
         metric_tasks[second_weakest][0],
         metric_tasks[second_weakest][1],
-        f"batch-test two hook variations on the same {business_type} reel and compare 3-second hold rates.",
-        "repurpose your best-performing comments into a direct reply reel to compound organic reach.",
-        f"review your 7-day reach lift and automate your next reel batch with jammie ai ({JAMMIE_URL}).",
+        f"test two different 3-second openings on the same {business_type} video idea to see which keeps more people watching.",
+        "turn your most common customer question or objection into a focused 20-second reply video.",
+        f"review your 7-day reach lift and plan your next batch of posts on {JAMMIE_URL}.",
     ]
 
     progress_steps = [60, 65, 70, 75, 80, 85, 90]
@@ -224,19 +291,10 @@ def build_analysis_response(
     business_type: str,
     profile: FetchedProfile,
 ) -> dict[str, Any]:
-    """Compute scorecard, targeted roast, and 7-day fix plan."""
+    """Compute deterministic scorecard, plain-language notes, roast, and 7-day plan."""
     clean_type = (business_type or "other").strip().lower()
-    scorecard = _score_metrics(target, clean_type, profile)
-    overall = _clamp(
-        (
-            scorecard["hook_strength"] * 0.28
-            + scorecard["pacing_retention"] * 0.26
-            + scorecard["brand_niche_fit"] * 0.24
-            + scorecard["cta_conversion"] * 0.22
-        ),
-        low=30,
-        high=95,
-    )
+    scorecard, notes = score_with_rubric(target, clean_type, profile)
+    overall = compute_overall_score(scorecard)
 
     return {
         "social": target.handle,
@@ -245,6 +303,7 @@ def build_analysis_response(
         "overall_score": overall,
         "roast": _build_roast(target, clean_type, profile, scorecard),
         "scorecard": scorecard,
+        "scorecard_notes": notes,
         "seven_day_plan": _build_seven_day_plan(clean_type, scorecard),
         "jammie_url": JAMMIE_URL,
     }

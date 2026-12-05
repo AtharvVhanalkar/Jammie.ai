@@ -8,12 +8,17 @@ from tempfile import TemporaryDirectory
 
 from fastapi.testclient import TestClient
 
-from backend.ai_analyzer import _normalize_ai_response
+from backend.ai_analyzer import _merge_ai_output
 from backend.cache import MetadataCache
 from backend.fetcher import FetchedProfile, MAX_TOP_REELS, ReelItem, _extract_top_ig_reels
 from backend.main import app
 from backend.normalizer import INVALID_LINK_MSG, normalize_input
-from backend.scorer import JAMMIE_URL, build_analysis_response
+from backend.scorer import (
+    JAMMIE_URL,
+    build_analysis_response,
+    compute_overall_score,
+    score_with_rubric,
+)
 
 
 class StrictValidatorTests(unittest.TestCase):
@@ -82,25 +87,34 @@ class TopTenReelsAndAITests(unittest.TestCase):
         self.assertEqual(reels[0].view_count, 1400)
         self.assertEqual(reels[-1].view_count, 500)
 
-    def test_ai_response_normalization(self) -> None:
+    def test_ai_merge_preserves_deterministic_scores_and_notes(self) -> None:
         target = normalize_input("@glowlab")
-        profile = FetchedProfile(data_mode="live", reels=[ReelItem(caption="test")])
+        profile = FetchedProfile(
+            data_mode="live",
+            bio="clean skincare for sensitive skin",
+            reels=[ReelItem(caption="serum routine", duration_sec=22.0)],
+        )
+        scorecard, default_notes = score_with_rubric(target, "beauty & skincare", profile)
         raw_ai = {
-            "overall_score": 105,
-            "roast": "solid visuals, weak hook.",
-            "scorecard": {
-                "hook_strength": 42,
-                "pacing_retention": 68,
-                "brand_niche_fit": 81,
-                "cta_conversion": 55,
+            "roast": "your opener reads like an ingredient label, not a hook.",
+            "scorecard_notes": {
+                "hook_strength": "0/1 fetched reels opened with a hook cue.",
+                "pacing_retention": "1/1 reel sits in the 12-38s sweet spot (22s).",
             },
             "seven_day_plan": [{"day": i + 1, "task": f"task {i + 1}"} for i in range(7)],
         }
-        normalized = _normalize_ai_response(raw_ai, target, "beauty & skincare", profile)
-        self.assertIsNotNone(normalized)
-        self.assertEqual(normalized["overall_score"], 100)
-        self.assertEqual(normalized["jammie_url"], JAMMIE_URL)
-        self.assertEqual(len(normalized["seven_day_plan"]), 7)
+        merged = _merge_ai_output(
+            raw_ai, target, "beauty & skincare", profile, scorecard, default_notes
+        )
+        self.assertIsNotNone(merged)
+        self.assertEqual(merged["scorecard"], scorecard)
+        self.assertEqual(merged["overall_score"], compute_overall_score(scorecard))
+        self.assertEqual(merged["jammie_url"], JAMMIE_URL)
+        self.assertEqual(len(merged["seven_day_plan"]), 7)
+        self.assertEqual(
+            merged["scorecard_notes"]["hook_strength"],
+            "0/1 fetched reels opened with a hook cue.",
+        )
 
     def test_sqlite_cache_and_fallback_scorer(self) -> None:
         with TemporaryDirectory() as tmp:
@@ -111,7 +125,19 @@ class TopTenReelsAndAITests(unittest.TestCase):
         target = normalize_input("@glowlab")
         res = build_analysis_response(target, "beauty & skincare", FetchedProfile())
         self.assertEqual(res["data_mode"], "fallback")
+        self.assertIn("scorecard_notes", res)
+        self.assertEqual(len(res["scorecard_notes"]), 4)
         self.assertEqual(len(res["seven_day_plan"]), 7)
+
+        combined_text = " ".join(
+            [
+                res["roast"],
+                *res["scorecard_notes"].values(),
+                *[item["task"] for item in res["seven_day_plan"]],
+            ]
+        ).lower()
+        for jargon in ("cta", "roi", "kpi", "d2c", "b2b", "ctr", "seo", "url", "dm"):
+            self.assertNotRegex(combined_text, rf"\b{jargon}\b")
 
 
 class ApiTests(unittest.TestCase):

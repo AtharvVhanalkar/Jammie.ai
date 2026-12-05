@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 
-DEFAULT_TTL_SECONDS = 20 * 60  # 20 minutes
+DEFAULT_TTL_SECONDS = 45 * 60  # 45 minutes
 
 
 class MetadataCache:

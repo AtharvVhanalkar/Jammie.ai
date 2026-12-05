@@ -71,8 +71,16 @@ async def analyze(payload: AnalyzeRequest, request: Request) -> dict:
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    clean_type = (payload.business_type or "other").strip().lower()
+    analysis_cache_key = f"analysis_v2:{target.cache_key}:{clean_type}"
+    cached_analysis = _cache.get(analysis_cache_key)
+    if cached_analysis is not None:
+        return cached_analysis
+
     profile = await fetch_target_metadata(target, _cache)
-    return await analyze_with_ai_or_fallback(target, payload.business_type, profile)
+    result = await analyze_with_ai_or_fallback(target, clean_type, profile)
+    _cache.set(analysis_cache_key, result)
+    return result
 
 
 app.mount("/", StaticFiles(directory=str(ROOT_DIR), html=True), name="frontend")
