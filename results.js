@@ -7,6 +7,7 @@
   const socialUrlDisplay = document.getElementById("social-url-display");
   const categoryDisplay = document.getElementById("category-display");
   const overallScoreEl = document.getElementById("overall-score");
+  const scoreVerdictEl = document.getElementById("score-verdict");
   const roastHintEl = document.querySelector(".roast-card .section-hint");
   const roastBodyEl = document.querySelector(".roast-card .skeleton-lines");
   const scorecardItems = Array.from(document.querySelectorAll(".scorecard-item"));
@@ -443,49 +444,82 @@
 
     overallScoreEl.textContent = `${data.overall_score}%`;
     overallScoreEl.classList.remove("skeleton-score");
+    if (scoreVerdictEl && data.score_verdict) {
+      scoreVerdictEl.textContent = data.score_verdict;
+    }
 
-    if (roastHintEl && data.data_mode) {
-      roastHintEl.textContent = MODE_LABELS[data.data_mode] || "feed critique";
+    if (roastHintEl) {
+      if (data.fetch_status === "zero_reels_confirmed" || data.zero_reels) {
+        roastHintEl.textContent = "0 reels posted yet";
+      } else if (data.fetch_status === "blocked_by_instagram") {
+        roastHintEl.textContent = "blocked by instagram";
+      } else if (data.fetch_status === "fetch_blocked") {
+        roastHintEl.textContent = "could not read posts automatically";
+      } else if (data.data_mode) {
+        roastHintEl.textContent = MODE_LABELS[data.data_mode] || "feed critique";
+      }
     }
 
     if (roastBodyEl) {
       roastBodyEl.innerHTML = "";
       const p = document.createElement("p");
+      p.className = "roast-copy";
       p.textContent = data.roast;
-      p.style.margin = "0";
-      p.style.fontSize = "0.95rem";
-      p.style.lineHeight = "1.55";
-      p.style.fontWeight = "500";
-      p.style.color = "var(--espresso)";
       roastBodyEl.appendChild(p);
     }
 
     const scorecard = data.scorecard || {};
+    const scorecardNotes = data.scorecard_notes || {};
     scorecardItems.forEach((item) => {
       const labelEl = item.querySelector(".scorecard-label");
       const pctEl = item.querySelector(".scorecard-pct");
-      const barEl = item.querySelector(".skeleton-line");
-      if (!labelEl || !pctEl || !barEl) return;
+      const meterFillEl = item.querySelector(".scorecard-meter-fill");
+      const noteEl = item.querySelector(".skeleton-line");
+      if (!labelEl || !pctEl) return;
 
       const key = METRIC_KEYS[labelEl.textContent.trim().toLowerCase()];
       const score = typeof scorecard[key] === "number" ? scorecard[key] : 0;
-      pctEl.textContent = `${score}%`;
+      const clampedScore = Math.max(0, Math.min(100, score));
+      pctEl.textContent = `${clampedScore}%`;
 
-      barEl.className = "";
-      barEl.style.width = "100%";
-      barEl.style.height = "10px";
-      barEl.style.borderRadius = "9999px";
-      barEl.style.backgroundColor = "rgba(30, 25, 24, 0.12)";
-      barEl.style.overflow = "hidden";
-      barEl.innerHTML = "";
+      if (meterFillEl) {
+        meterFillEl.style.width = `${clampedScore}%`;
+      }
 
-      const fill = document.createElement("div");
-      fill.style.width = `${Math.max(0, Math.min(100, score))}%`;
-      fill.style.height = "100%";
-      fill.style.borderRadius = "9999px";
-      fill.style.backgroundColor = "var(--bg-red)";
-      fill.style.transition = "width 0.5s ease";
-      barEl.appendChild(fill);
+      if (noteEl) {
+        const noteText =
+          typeof scorecardNotes[key] === "string" && scorecardNotes[key].trim()
+            ? scorecardNotes[key].trim()
+            : "";
+        if (noteText) {
+          noteEl.className = "";
+          noteEl.style.height = "auto";
+          noteEl.style.width = "100%";
+          noteEl.style.borderRadius = "0";
+          noteEl.style.backgroundColor = "transparent";
+          noteEl.style.fontSize = "0.78rem";
+          noteEl.style.lineHeight = "1.35";
+          noteEl.style.fontWeight = "500";
+          noteEl.style.color = "var(--espresso-muted, rgba(30, 25, 24, 0.72))";
+          noteEl.textContent = noteText;
+        } else if (!meterFillEl) {
+          noteEl.className = "";
+          noteEl.style.width = "100%";
+          noteEl.style.height = "10px";
+          noteEl.style.borderRadius = "9999px";
+          noteEl.style.backgroundColor = "rgba(30, 25, 24, 0.12)";
+          noteEl.style.overflow = "hidden";
+          noteEl.innerHTML = "";
+
+          const fill = document.createElement("div");
+          fill.style.width = `${clampedScore}%`;
+          fill.style.height = "100%";
+          fill.style.borderRadius = "9999px";
+          fill.style.backgroundColor = "var(--bg-red)";
+          fill.style.transition = "width 0.5s ease";
+          noteEl.appendChild(fill);
+        }
+      }
     });
 
     const plan = Array.isArray(data.seven_day_plan) ? data.seven_day_plan : [];

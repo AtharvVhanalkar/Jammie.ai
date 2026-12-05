@@ -7,8 +7,12 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-ROOT_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(ROOT_DIR / ".env")
+BACKEND_DIR = Path(__file__).resolve().parent
+ROOT_DIR = BACKEND_DIR.parent
+
+for _env_path in (BACKEND_DIR / ".env", ROOT_DIR / ".env"):
+    if _env_path.is_file():
+        load_dotenv(_env_path, override=True)
 
 _PLACEHOLDER_KEYS = {"", "your_google_ai_studio_api_key_here", "replace_me"}
 
@@ -23,7 +27,23 @@ def get_gemini_model() -> str:
 
 
 def get_reels_fetcher_api_key() -> str:
-    return (os.getenv("REELS_FETCHER_API_KEY") or "").strip()
+    return (
+        os.getenv("REELS_FETCHER_API_KEY")
+        or os.getenv("APIFY_API_TOKEN")
+        or os.getenv("APIFY_TOKEN")
+        or ""
+    ).strip()
+
+
+def get_reels_fetcher_api_url() -> str:
+    return (
+        os.getenv("REELS_FETCHER_API_URL")
+        or "https://api.apify.com/v2/acts/apify~instagram-reel-scraper/run-sync-get-dataset-items"
+    ).strip()
+
+
+def get_ig_session_cookies() -> str:
+    return (os.getenv("IG_SESSION_COOKIES") or "").strip()
 
 
 def get_allowed_origins() -> list[str]:

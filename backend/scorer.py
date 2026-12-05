@@ -62,8 +62,25 @@ def _stable_offset(seed: str, salt: str, spread: int = 7) -> int:
     return (num % (2 * spread + 1)) - spread
 
 
+def compute_score_verdict(overall_score: int) -> str:
+    """Return a short, ridiculous verdict tag for overall_score."""
+    if overall_score <= 39:
+        return "certified scroll-past"
+    if overall_score <= 59:
+        return "pure background noise"
+    if overall_score <= 74:
+        return "barely surviving the feed"
+    if overall_score <= 89:
+        return "actually kinda dangerous"
+    return "main character energy"
+
+
 def compute_overall_score(scorecard: dict[str, int]) -> int:
     """Deterministic weighted overall score computed strictly from the 4 metrics."""
+    if all(scorecard.get(k, 0) == 0 for k in (
+        "hook_strength", "pacing_retention", "brand_niche_fit", "cta_conversion"
+    )):
+        return 0
     return _clamp(
         scorecard["hook_strength"] * 0.28
         + scorecard["pacing_retention"] * 0.26
@@ -87,7 +104,49 @@ def score_with_rubric(
     combined_text = " ".join([profile.bio, *captions]).lower()
     niche_words = _NICHE_KEYWORDS.get(clean_type, ())
 
-    if profile.data_mode == "live" and reels:
+    if profile.fetch_status == "zero_reels_confirmed":
+        return (
+            {
+                "hook_strength": 0,
+                "pacing_retention": 0,
+                "brand_niche_fit": 0,
+                "cta_conversion": 0,
+            },
+            {
+                "hook_strength": "0 reels posted yet—no opening 3 seconds exist to judge.",
+                "pacing_retention": "0 reels posted yet—there is no video watch-through flow to measure.",
+                "brand_niche_fit": f"0 reels posted yet—no video content shows your {clean_type} fit.",
+                "cta_conversion": "0 reels posted yet—no posts exist to guide viewers to a next step.",
+            },
+        )
+
+    if profile.fetch_status in {"fetch_blocked", "blocked_by_instagram"} or not reels:
+        if target.platform == "instagram":
+            blocked_note = (
+                "instagram blocked automatic reading for this profile right now—configure the reels fetcher key in .env "
+                "or paste a direct reel link (instagram.com/reel/...) so real video data can be analyzed."
+            )
+        else:
+            blocked_note = (
+                f"{target.platform} could not be read automatically for this link right now, "
+                "so no real post score can be calculated."
+            )
+        return (
+            {
+                "hook_strength": 0,
+                "pacing_retention": 0,
+                "brand_niche_fit": 0,
+                "cta_conversion": 0,
+            },
+            {
+                "hook_strength": blocked_note,
+                "pacing_retention": blocked_note,
+                "brand_niche_fit": blocked_note,
+                "cta_conversion": blocked_note,
+            },
+        )
+
+    if profile.data_mode == "live":
         n_reels = len(reels)
         n_caps = max(len(captions), 1)
         hook_hits = sum(1 for c in captions if _HOOK_PATTERNS.search(c[:110]))
@@ -137,7 +196,7 @@ def score_with_rubric(
             f"{next_step_hits} of {n_caps} fetched reels tell viewers what to do next; "
             f"{'a website link is in your bio.' if profile.external_url else 'no website link was found in your bio.'}"
         )
-    elif profile.data_mode == "partial" and combined_text.strip():
+    else:
         hook_hits = len(_HOOK_PATTERNS.findall(combined_text))
         next_step_hits = len(_NEXT_STEP_PATTERNS.findall(combined_text))
         matched_kw = [kw for kw in niche_words if kw in combined_text]
@@ -154,24 +213,14 @@ def score_with_rubric(
             + _stable_offset(seed, "cta", 4)
         )
 
-        hook_note = f"found {hook_hits} attention-grabbing phrase(s) in your public bio and video titles."
-        pacing_note = "only partial public profile details were visible, without full video lengths."
+        hook_note = f"found {hook_hits} attention-grabbing phrase(s) in your visible video details."
+        pacing_note = "partial public video details were visible, without full video lengths."
         fit_note = (
-            f"your public bio and titles matched {len(matched_kw)} {clean_type} word(s)."
+            f"visible bio and video titles matched {len(matched_kw)} {clean_type} word(s)."
             if matched_kw
-            else f"your public bio and titles lack clear {clean_type} words for new visitors."
+            else f"visible bio and video titles lack clear {clean_type} words for new visitors."
         )
         cta_note = f"found {next_step_hits} clear next-step instruction(s) in the visible text."
-    else:
-        hook_score = _clamp(52 + _stable_offset(seed, "hook", 10))
-        pacing_score = _clamp(56 + _stable_offset(seed, "pacing", 10))
-        fit_score = _clamp(62 + _stable_offset(seed, "fit", 9))
-        cta_score = _clamp(49 + _stable_offset(seed, "cta", 10))
-
-        hook_note = "no public reels were retrieved, so this is scored from your account name and category baseline."
-        pacing_note = "no video lengths were retrieved, so this uses your category watch-through baseline."
-        fit_note = f"baseline {clean_type} match check because the live post feed could not be loaded."
-        cta_note = "no public captions were retrieved to check whether posts tell viewers what to do next."
 
     scorecard = {
         "hook_strength": hook_score,
@@ -188,12 +237,78 @@ def score_with_rubric(
     return scorecard, notes
 
 
+def _build_zero_reels_roast(target: NormalizedTarget, business_type: str) -> str:
+    return (
+        f"{target.handle} asked for a content roast with 0 reels posted yet—you basically handed us an empty stage "
+        f"and asked how the show went. for a {business_type} page, 0% is the only honest score until you actually hit record and publish your first video."
+    )
+
+
+def _build_blocked_roast(
+    target: NormalizedTarget, business_type: str, profile: FetchedProfile
+) -> str:
+    if target.platform == "instagram":
+        if profile.source_note and "apify" in profile.source_note.lower():
+            return (
+                f"the instagram scraper could not load reels for {target.handle} ({profile.source_note}), "
+                f"so we are not going to fake a score or claim they have 0 reels. "
+                f"try pasting direct reel links (instagram.com/reel/...) so real {business_type} video data can be analyzed."
+            )
+        return (
+            f"instagram blocked automatic reading for {target.handle} right now, so we are not going to fake a score or claim they have 0 reels. "
+            f"configure the reels fetcher key in .env or paste direct reel links (instagram.com/reel/...) so real {business_type} video data can be analyzed."
+        )
+    return (
+        f"{target.platform} could not be read automatically for {target.handle} right now, so we are not going to fake a score or pretend we watched posts we could not load. "
+        f"try pasting a direct video link instead, or use the 7-day checklist below to tighten your {business_type} videos."
+    )
+
+
+def _build_zero_reels_plan(business_type: str) -> list[dict[str, Any]]:
+    tasks = [
+        f"write one simple 20-second script for your first reel introducing your {business_type} offer and why someone should care.",
+        "film your very first reel in good natural light—start speaking or showing the product within the first 3 seconds.",
+        "edit out every silent pause and add large, easy-to-read on-screen text for the opening line.",
+        "write a short, clear caption that ends with one simple next step, like asking viewers to comment or check your bio link.",
+        "publish your first reel and reply to every single comment or question it gets within the first hour.",
+        f"film and post reel number two answering the most common question a {business_type} customer asks you.",
+        f"review how your first two reels performed, lock in a weekly posting habit, and grow your reach faster on {JAMMIE_URL}.",
+    ]
+    progress_steps = [60, 65, 70, 75, 80, 85, 90]
+    return [
+        {"day": idx + 1, "task": task, "progress": progress_steps[idx]}
+        for idx, task in enumerate(tasks)
+    ]
+
+
+def _build_blocked_plan(business_type: str) -> list[dict[str, Any]]:
+    tasks = [
+        f"open your last 5 {business_type} videos and check whether the first 3 seconds show a clear reason to keep watching.",
+        "trim any slow intro or silent pause out of your next video draft before publishing.",
+        f"check that your bio and recent captions clearly state who your {business_type} page helps.",
+        "add one direct next step at the end of your next caption, such as asking viewers to comment or visit your bio link.",
+        "test a direct reel or video link here once public access is available, or compare two opening lines on your next post.",
+        f"reply to your most common {business_type} customer question with a focused 20-second video.",
+        f"track your 7-day reach progress and streamline your weekly video workflow on {JAMMIE_URL}.",
+    ]
+    progress_steps = [60, 65, 70, 75, 80, 85, 90]
+    return [
+        {"day": idx + 1, "task": task, "progress": progress_steps[idx]}
+        for idx, task in enumerate(tasks)
+    ]
+
+
 def _build_roast(
     target: NormalizedTarget,
     business_type: str,
     profile: FetchedProfile,
     scorecard: dict[str, int],
 ) -> str:
+    if profile.fetch_status == "zero_reels_confirmed":
+        return _build_zero_reels_roast(target, business_type)
+    if profile.fetch_status in {"fetch_blocked", "blocked_by_instagram"} or not profile.reels:
+        return _build_blocked_roast(target, business_type, profile)
+
     ordered = sorted(scorecard.items(), key=lambda kv: kv[1])
     weakest_key, weakest_val = ordered[0]
     second_key, second_val = ordered[1]
@@ -236,16 +351,19 @@ def _build_roast(
             f" pair that with {labels[second_key]} at {second_val}% and the feed has no momentum to push your posts."
         )
 
-    if profile.data_mode == "fallback":
-        lead += " (instagram blocked live post loading, so this critique is based on your public account name and category baseline.)"
-
     return lead
 
 
 def _build_seven_day_plan(
     business_type: str,
+    profile: FetchedProfile,
     scorecard: dict[str, int],
 ) -> list[dict[str, Any]]:
+    if profile.fetch_status == "zero_reels_confirmed":
+        return _build_zero_reels_plan(business_type)
+    if profile.fetch_status in {"fetch_blocked", "blocked_by_instagram"} or not profile.reels:
+        return _build_blocked_plan(business_type)
+
     ordered = sorted(scorecard.items(), key=lambda kv: kv[1])
     weakest = ordered[0][0]
     second_weakest = ordered[1][0]
@@ -293,17 +411,28 @@ def build_analysis_response(
 ) -> dict[str, Any]:
     """Compute deterministic scorecard, plain-language notes, roast, and 7-day plan."""
     clean_type = (business_type or "other").strip().lower()
+    reels_analyzed = len(profile.reels)
+    zero_reels = profile.fetch_status == "zero_reels_confirmed"
     scorecard, notes = score_with_rubric(target, clean_type, profile)
-    overall = compute_overall_score(scorecard)
+    overall = (
+        0
+        if profile.fetch_status in {"zero_reels_confirmed", "fetch_blocked", "blocked_by_instagram"}
+        or reels_analyzed == 0
+        else compute_overall_score(scorecard)
+    )
 
     return {
         "social": target.handle,
         "type": clean_type,
         "data_mode": profile.data_mode,
+        "fetch_status": profile.fetch_status,
+        "reels_analyzed": reels_analyzed,
+        "zero_reels": zero_reels,
         "overall_score": overall,
+        "score_verdict": compute_score_verdict(overall),
         "roast": _build_roast(target, clean_type, profile, scorecard),
         "scorecard": scorecard,
         "scorecard_notes": notes,
-        "seven_day_plan": _build_seven_day_plan(clean_type, scorecard),
+        "seven_day_plan": _build_seven_day_plan(clean_type, profile, scorecard),
         "jammie_url": JAMMIE_URL,
     }

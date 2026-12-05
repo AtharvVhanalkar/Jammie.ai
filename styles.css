@@ -954,6 +954,25 @@ body {
   color: var(--cream);
 }
 
+.score-verdict {
+  margin: 4px 0 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--cream);
+  opacity: 0.95;
+  text-transform: lowercase;
+}
+
+.roast-copy {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 500;
+  line-height: 1.55;
+  color: #18181B;
+  white-space: pre-line;
+}
+
 .roast-card {
   position: relative;
   overflow: hidden;
