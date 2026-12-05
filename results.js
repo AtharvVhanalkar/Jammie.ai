@@ -330,6 +330,28 @@
     });
   });
 
+  // Gift box unwrap -> fast 7-day fix plan drop-down
+  const giftGate = document.getElementById("gift-gate");
+  const giftBoxBtn = document.getElementById("gift-box-btn");
+  const planReveal = document.getElementById("plan-reveal");
+
+  if (giftGate && giftBoxBtn && planReveal) {
+    let unwrapped = false;
+    giftBoxBtn.addEventListener("click", () => {
+      if (unwrapped) return;
+      unwrapped = true;
+      giftBoxBtn.disabled = true;
+      giftBoxBtn.setAttribute("aria-expanded", "true");
+      giftGate.classList.add("is-bursting");
+
+      window.setTimeout(() => {
+        giftGate.hidden = true;
+        planReveal.hidden = false;
+        planReveal.classList.add("is-open");
+      }, 220);
+    });
+  }
+
   // 7-day fix plan interactive checklist
   const planProgress = document.getElementById("plan-progress");
   const planResetBtn = document.getElementById("plan-reset-btn");

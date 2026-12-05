@@ -135,15 +135,75 @@
           </div>
         </section>
 
-        <!-- 3. 7-day plan skeleton -->
+        <!-- 3. 7-day plan gift reveal -->
         <section class="skeleton-section" aria-label="7 day action plan">
-          <div class="section-heading-wrap">
-            <h2 class="section-heading">7-day fix plan</h2>
-            <div class="plan-header-actions">
-              <button type="button" class="plan-reset-btn" id="plan-reset-btn" hidden>reset</button>
-              <span class="section-sub plan-progress" id="plan-progress">0 / 7 done</span>
+          <div class="gift-gate" id="gift-gate">
+            <div class="gift-copy">
+              <p class="gift-lead">
+                its ok if you're not performing as you want
+              </p>
+              <p class="gift-sub">
+                we have a gift for you
+              </p>
+            </div>
+
+            <div class="gift-stage">
+              <div class="gift-burst" id="gift-burst" aria-hidden="true">
+                <span class="burst-piece" style="--tx: -74px; --ty: -56px; --rot: -28deg;"></span>
+                <span class="burst-piece" style="--tx: -38px; --ty: -82px; --rot: 18deg;"></span>
+                <span class="burst-piece" style="--tx: 0px; --ty: -92px; --rot: 0deg;"></span>
+                <span class="burst-piece" style="--tx: 42px; --ty: -80px; --rot: -22deg;"></span>
+                <span class="burst-piece" style="--tx: 76px; --ty: -54px; --rot: 32deg;"></span>
+                <span class="burst-piece" style="--tx: -84px; --ty: 12px; --rot: -40deg;"></span>
+                <span class="burst-piece" style="--tx: 84px; --ty: 14px; --rot: 36deg;"></span>
+                <span class="burst-piece" style="--tx: -56px; --ty: 58px; --rot: 24deg;"></span>
+                <span class="burst-piece" style="--tx: 58px; --ty: 56px; --rot: -26deg;"></span>
+                <span class="burst-piece" style="--tx: 0px; --ty: 72px; --rot: 12deg;"></span>
+              </div>
+
+              <button
+                type="button"
+                class="gift-box-btn"
+                id="gift-box-btn"
+                aria-expanded="false"
+                aria-controls="plan-reveal"
+              >
+                <svg
+                  class="gift-svg"
+                  width="76"
+                  height="76"
+                  viewBox="0 0 80 80"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                >
+                  <!-- box base -->
+                  <rect x="14" y="34" width="52" height="36" rx="8" fill="#FDFBF2" stroke="#1E1918" stroke-width="3" />
+                  <!-- vertical ribbon on base -->
+                  <rect x="35" y="34" width="10" height="36" fill="#D8162C" stroke="#1E1918" stroke-width="2.5" />
+                  <!-- lid group -->
+                  <g class="gift-lid">
+                    <rect x="10" y="22" width="60" height="14" rx="6" fill="#FDFBF2" stroke="#1E1918" stroke-width="3" />
+                    <rect x="35" y="22" width="10" height="14" fill="#D8162C" stroke="#1E1918" stroke-width="2.5" />
+                    <!-- geometric bow -->
+                    <path d="M40 22C34 14 24 13 24 19C24 22 31 22 40 22Z" fill="#D8162C" stroke="#1E1918" stroke-width="2.5" stroke-linejoin="round" />
+                    <path d="M40 22C46 14 56 13 56 19C56 22 49 22 40 22Z" fill="#D8162C" stroke="#1E1918" stroke-width="2.5" stroke-linejoin="round" />
+                    <circle cx="40" cy="22" r="3.5" fill="#FDFBF2" stroke="#1E1918" stroke-width="2.5" />
+                  </g>
+                </svg>
+                <span class="gift-cta-label">tap to unwrap</span>
+              </button>
             </div>
           </div>
+
+          <div class="plan-reveal" id="plan-reveal" hidden>
+            <div class="section-heading-wrap">
+              <h2 class="section-heading">7-day fix plan</h2>
+              <div class="plan-header-actions">
+                <button type="button" class="plan-reset-btn" id="plan-reset-btn" hidden>reset</button>
+                <span class="section-sub plan-progress" id="plan-progress">0 / 7 done</span>
+              </div>
+            </div>
 
           <div class="plan-list" id="plan-list">
             <button type="button" class="plan-row" aria-pressed="false">
@@ -232,6 +292,7 @@
             <p class="post-plan-sub">
               you can still do better using jammie
             </p>
+          </div>
           </div>
         </section>
       </div>

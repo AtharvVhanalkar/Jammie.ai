@@ -633,7 +633,10 @@ body {
   .submitted-links,
   .skeleton-section,
   .skeleton-line,
-  .loading-dots span {
+  .loading-dots span,
+  .gift-box-btn,
+  .gift-gate.is-bursting .burst-piece,
+  .plan-reveal.is-open {
     animation: none;
   }
 }
@@ -1040,53 +1043,59 @@ body {
   width: 100%;
   min-height: 44px;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 10px;
-  padding: 2px 4px 0;
+  padding: 8px 4px 0;
 }
 
 .roast-share-label {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--cream);
-  opacity: 0.92;
+  opacity: 0.94;
   text-transform: lowercase;
 }
 
 .share-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 16px;
+  justify-content: center;
+  gap: 9px;
+  min-width: 220px;
+  padding: 12px 34px;
   border-radius: 9999px;
-  border: 1px solid rgba(253, 251, 242, 0.34);
-  background: rgba(30, 25, 24, 0.28);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: var(--cream);
+  border: 2px solid var(--espresso);
+  background: var(--cream);
+  color: var(--espresso);
   font-family: var(--font-sans);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-weight: 700;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.01em;
   text-transform: lowercase;
   cursor: pointer;
-  box-shadow: 0 6px 18px rgba(30, 25, 24, 0.16), inset 0 1px 0 rgba(253, 251, 242, 0.14);
-  transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  box-shadow:
+    0 4px 0 var(--espresso),
+    0 10px 22px rgba(30, 25, 24, 0.2);
+  transition: transform 0.14s ease, box-shadow 0.16s ease;
 }
 
 .share-trigger:hover,
 .share-trigger:focus-visible,
 .share-trigger[aria-expanded="true"] {
   outline: none;
-  background: var(--espresso);
-  border-color: rgba(253, 251, 242, 0.28);
-  box-shadow: 0 8px 22px rgba(30, 25, 24, 0.26);
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 0 var(--espresso),
+    0 14px 26px rgba(30, 25, 24, 0.24);
 }
 
 .share-trigger:active {
-  transform: translateY(1px) scale(0.98);
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 0 var(--espresso),
+    0 6px 12px rgba(30, 25, 24, 0.18);
 }
 
 /* native-style share sheet modal */
@@ -1576,6 +1585,236 @@ body {
   font-size: 1.5rem;
   line-height: 1;
   color: var(--bg-red);
+}
+
+/* gift box gate & fast dropdown reveal */
+.gift-gate {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 0 6px;
+}
+
+.gift-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: 600px;
+}
+
+.gift-lead {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.6vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--cream);
+  text-transform: lowercase;
+}
+
+.gift-sub {
+  font-family: var(--font-sans);
+  font-size: clamp(0.95rem, 1.6vw, 1.0625rem);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--cream);
+  opacity: 0.92;
+  text-transform: lowercase;
+}
+
+.gift-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gift-box-btn {
+  appearance: none;
+  border: 2.5px solid var(--espresso);
+  background-color: var(--cream);
+  color: var(--espresso);
+  border-radius: 26px;
+  padding: 18px 28px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  box-shadow:
+    0 7px 0 var(--espresso),
+    0 16px 30px rgba(30, 25, 24, 0.22);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  animation: giftShake 2.3s ease-in-out infinite;
+}
+
+.gift-box-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 9px 0 var(--espresso),
+    0 20px 34px rgba(30, 25, 24, 0.26);
+}
+
+.gift-box-btn:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 4px 0 var(--espresso),
+    0 10px 18px rgba(30, 25, 24, 0.2);
+}
+
+.gift-box-btn:focus-visible {
+  outline: 3px solid var(--cream);
+  outline-offset: 4px;
+}
+
+.gift-cta-label {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+  color: var(--espresso);
+}
+
+.gift-lid {
+  transform-origin: 40px 28px;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gift-gate.is-bursting .gift-box-btn {
+  animation: giftPopOut 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.gift-gate.is-bursting .gift-lid {
+  transform: translateY(-10px) rotate(-10deg);
+}
+
+.gift-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 6;
+}
+
+.burst-piece {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background-color: var(--cream);
+  border: 1.5px solid var(--espresso);
+  opacity: 0;
+  transform: translate(0, 0) scale(0.4);
+}
+
+.burst-piece:nth-child(even) {
+  background-color: var(--espresso);
+  border-color: var(--cream);
+  border-radius: 9999px;
+  width: 8px;
+  height: 8px;
+}
+
+.burst-piece:nth-child(3n) {
+  background-color: var(--cream);
+  width: 12px;
+  height: 6px;
+  border-radius: 9999px;
+}
+
+.gift-gate.is-bursting .burst-piece {
+  animation: giftBurst 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.gift-gate[hidden] {
+  display: none;
+}
+
+.plan-reveal {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.plan-reveal[hidden] {
+  display: none;
+}
+
+.plan-reveal.is-open {
+  animation: planDropDown 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes giftShake {
+  0%,
+  72%,
+  100% {
+    transform: rotate(0deg);
+  }
+  76% {
+    transform: rotate(-3.5deg);
+  }
+  81% {
+    transform: rotate(3.5deg);
+  }
+  86% {
+    transform: rotate(-2.5deg);
+  }
+  91% {
+    transform: rotate(2deg);
+  }
+  95% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes giftPopOut {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  45% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.86);
+    opacity: 0;
+  }
+}
+
+@keyframes giftBurst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.5) rotate(0deg);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) scale(1) rotate(var(--rot));
+  }
+}
+
+@keyframes planDropDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-16px) scaleY(0.95);
+    transform-origin: top center;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+    transform-origin: top center;
+  }
 }
 
 /* 7-day plan skeleton */
