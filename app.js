@@ -264,7 +264,40 @@
     }
   });
 
-  form.addEventListener("submit", (event) => {
+  async function requestAnalysis(url, businessType) {
+    const payload = JSON.stringify({
+      url,
+      business_type: businessType || "other",
+    });
+    const endpoints = ["/api/analyze", "http://127.0.0.1:8000/api/analyze"];
+
+    let lastError = null;
+    for (const endpoint of endpoints) {
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: payload,
+        });
+        if (response.ok) {
+          return await response.json();
+        }
+        if (
+          response.status !== 404 &&
+          response.status !== 405 &&
+          response.status !== 501
+        ) {
+          const errData = await response.json().catch(() => ({}));
+          throw new Error(errData.detail || `request failed (${response.status})`);
+        }
+      } catch (err) {
+        lastError = err;
+      }
+    }
+    throw lastError || new Error("unable to reach scoring backend.");
+  }
+
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     closeDropdown();
 
@@ -297,22 +330,43 @@
       return;
     }
 
+    const socialValue = contentInput.value.trim();
+    const categoryValue = categoryInput.value.trim();
+
     feedback.textContent = "";
     submitBtn.disabled = true;
-    submitBtn.textContent = LOADING_BTN_TEXT;
+    submitBtn.classList.add("is-loading");
+    submitBtn.innerHTML =
+      'scoring your feed<span class="loading-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>';
 
-    if (resetTimer) {
-      clearTimeout(resetTimer);
-    }
+    try {
+      const data = await requestAnalysis(socialValue, categoryValue);
+      try {
+        sessionStorage.setItem(
+          "jammie_analysis_cache",
+          JSON.stringify({
+            social: socialValue,
+            category: categoryValue,
+            data,
+          })
+        );
+      } catch {
+        // Ignore storage quota errors and let results.js fetch if needed
+      }
 
-    // Brief loading state, then navigate to the results page
-    resetTimer = setTimeout(() => {
       const params = new URLSearchParams({
-        social: contentInput.value.trim(),
-        category: categoryInput.value.trim(),
+        social: socialValue,
+        category: categoryValue,
       });
       window.location.href = `results.html?${params.toString()}`;
-    }, 650);
+    } catch (err) {
+      submitBtn.disabled = false;
+      submitBtn.classList.remove("is-loading");
+      submitBtn.textContent = "check your score";
+      feedback.textContent = (
+        err.message || "could not score this link right now. try again."
+      ).toLowerCase();
+    }
   });
 
   // Footer info popover

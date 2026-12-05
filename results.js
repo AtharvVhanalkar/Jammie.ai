@@ -261,8 +261,30 @@
   }
 
   if (socialUrl) {
-    requestAnalysis(socialUrl, category)
-      .then(renderResults)
-      .catch((err) => renderError(err.message));
+    let cachedResult = null;
+    try {
+      const rawCache = sessionStorage.getItem("jammie_analysis_cache");
+      if (rawCache) {
+        const parsed = JSON.parse(rawCache);
+        if (
+          parsed &&
+          parsed.social === socialUrl &&
+          parsed.category === category &&
+          parsed.data
+        ) {
+          cachedResult = parsed.data;
+        }
+      }
+    } catch {
+      cachedResult = null;
+    }
+
+    if (cachedResult) {
+      renderResults(cachedResult);
+    } else {
+      requestAnalysis(socialUrl, category)
+        .then(renderResults)
+        .catch((err) => renderError(err.message));
+    }
   }
 })();
