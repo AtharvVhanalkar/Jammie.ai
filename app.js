@@ -71,6 +71,8 @@
     const value = rawValue.trim().toLowerCase();
     if (!value) return null;
 
+    if (/^@[a-z0-9._]{1,30}$/i.test(value)) return "instagram";
+
     const hasInstagram = value.includes("instagram.com");
     const hasYouTube =
       value.includes("youtube.com") || value.includes("youtu.be");
