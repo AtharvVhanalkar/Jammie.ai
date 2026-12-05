@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>jammie — check your content score</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- subtle tonal checkered canvas -->
+    <div class="checker-canvas" aria-hidden="true"></div>
+
+    <!-- top floating pill navbar -->
+    <header class="navbar-wrap">
+      <nav class="navbar-pill" aria-label="primary navigation">
+        <a href="#" class="brand-link" aria-label="jammie home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect x="6" y="4" width="12" height="3" rx="1.5" fill="#FDFBF2" />
+              <rect x="5" y="8" width="14" height="12" rx="3.5" fill="#FDFBF2" />
+              <circle cx="9.5" cy="13.5" r="1.25" fill="#D8162C" />
+              <circle cx="14.5" cy="13.5" r="1.25" fill="#D8162C" />
+              <path
+                d="M9.5 16.5C10.3 17.5 13.7 17.5 14.5 16.5"
+                stroke="#D8162C"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+          <span class="brand-name">jammie</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- centered hero section -->
+    <main class="hero">
+      <div class="hero-content">
+        <h1 class="hero-title">how good is your content, really?</h1>
+        <p class="hero-subtitle">
+          drop your instagram or youtube link. we'll score your reels &amp; posts out of 100%.
+        </p>
+
+        <form id="score-form" class="url-form" novalidate>
+          <div class="input-wrap" data-empty="true">
+            <label for="content-url" class="sr-only">
+              paste your instagram or youtube url
+            </label>
+            <input
+              id="content-url"
+              name="contentUrl"
+              type="url"
+              inputmode="url"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              required
+              placeholder="paste your instagram or youtube url..."
+              class="url-input"
+              aria-describedby="url-feedback"
+            />
+            <span class="required-star" aria-hidden="true" title="required">*</span>
+          </div>
+
+          <div class="input-wrap custom-dropdown" id="category-dropdown" data-empty="true" data-open="false">
+            <input type="hidden" id="brand-category" name="brandCategory" value="" />
+            <button
+              type="button"
+              id="category-trigger"
+              class="url-input dropdown-trigger"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-controls="category-listbox"
+              aria-describedby="url-feedback"
+              data-placeholder="true"
+            >
+              <span id="category-label">select your business type...</span>
+            </button>
+            <span class="required-star required-star-select" aria-hidden="true" title="required">*</span>
+            <svg
+              class="select-chevron"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M6 9L12 15L18 9"
+                stroke="#1E1918"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+
+            <ul
+              id="category-listbox"
+              class="dropdown-menu"
+              role="listbox"
+              aria-label="business type"
+              hidden
+            >
+              <li role="option" class="dropdown-option" data-value="clothing brand" aria-selected="false" tabindex="-1">clothing brand</li>
+              <li role="option" class="dropdown-option" data-value="restaurant &amp; cafe" aria-selected="false" tabindex="-1">restaurant &amp; cafe</li>
+              <li role="option" class="dropdown-option" data-value="beauty &amp; skincare" aria-selected="false" tabindex="-1">beauty &amp; skincare</li>
+              <li role="option" class="dropdown-option" data-value="fitness &amp; wellness" aria-selected="false" tabindex="-1">fitness &amp; wellness</li>
+              <li role="option" class="dropdown-option" data-value="saas &amp; tech" aria-selected="false" tabindex="-1">saas &amp; tech</li>
+              <li role="option" class="dropdown-option" data-value="local business" aria-selected="false" tabindex="-1">local business</li>
+              <li role="option" class="dropdown-option" data-value="creator / personal brand" aria-selected="false" tabindex="-1">creator / personal brand</li>
+              <li role="option" class="dropdown-option" data-value="other" aria-selected="false" tabindex="-1">other</li>
+            </ul>
+          </div>
+
+          <p id="url-feedback" class="url-feedback" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </main>
+
+    <!-- bottom sweeping cream arch + primary CTA -->
+    <section class="cream-arch-section" aria-label="submit link">
+      <div class="cream-arch-inner">
+        <svg
+          class="cream-arch-svg"
+          viewBox="0 0 1440 120"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M0,115 Q720,-45 1440,115 L1440,120 L0,120 Z"
+            fill="#FDFBF2"
+          />
+        </svg>
+
+        <div class="cream-arch-body">
+          <button
+            id="submit-btn"
+            type="submit"
+            form="score-form"
+            class="primary-cta"
+          >
+            check your score
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- bottom-right floating footer pill -->
+    <footer class="footer-pill" aria-label="legal and info links">
+      <a href="#what-is-jammie" class="footer-link">what is jammie?</a>
+      <a href="#privacy" class="footer-link">privacy</a>
+      <a href="#terms" class="footer-link">terms</a>
+      <a href="#data-deletion" class="footer-link">data deletion</a>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
