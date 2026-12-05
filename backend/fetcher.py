@@ -1,4 +1,4 @@
-"""Server-side public Reels & social metadata fetcher with resilient fallback."""
+"""Server-side top-10 Reels & social metadata fetcher with resilient fallback."""
 
 from __future__ import annotations
 
@@ -11,6 +11,8 @@ import httpx
 
 from backend.cache import MetadataCache
 from backend.normalizer import NormalizedTarget
+
+MAX_TOP_REELS = 10
 
 _USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
@@ -33,6 +35,9 @@ class ReelItem:
     duration_sec: Optional[float] = None
     timestamp: Optional[int] = None
     is_video: bool = True
+    view_count: Optional[int] = None
+    like_count: Optional[int] = None
+    shortcode: str = ""
 
 
 @dataclass
@@ -57,7 +62,7 @@ class FetchedProfile:
             bio=data.get("bio", ""),
             external_url=data.get("external_url", ""),
             is_private=bool(data.get("is_private", False)),
-            reels=reels,
+            reels=reels[:MAX_TOP_REELS],
             source_note=data.get("source_note", ""),
         )
 
@@ -71,33 +76,64 @@ def _extract_meta_tags(raw_html: str) -> dict[str, str]:
     return tags
 
 
-def _extract_ig_media_items(user: dict[str, Any]) -> list[ReelItem]:
+def _extract_top_ig_reels(user: dict[str, Any]) -> list[ReelItem]:
+    """Collect public video/Reel items and return up to the top 10."""
     items: list[ReelItem] = []
     timelines = [
         user.get("edge_felix_video_timeline", {}),
         user.get("edge_owner_to_timeline_media", {}),
     ]
-    seen_captions: set[str] = set()
+    seen_keys: set[str] = set()
+
     for timeline in timelines:
-        for edge in timeline.get("edges", [])[:12]:
+        for edge in timeline.get("edges", [])[:24]:
             node = edge.get("node", {})
+            is_video = bool(node.get("is_video", False))
+            product_type = (node.get("product_type") or "").lower()
+            # Prefer actual videos/reels when available
+            if not is_video and product_type not in {"clips", "igtv"}:
+                continue
+
+            shortcode = node.get("shortcode") or ""
             caption_edges = node.get("edge_media_to_caption", {}).get("edges", [])
             caption = ""
             if caption_edges:
-                caption = caption_edges[0].get("node", {}).get("text", "") or ""
-            if caption in seen_captions and len(seen_captions) > 0:
+                caption = (caption_edges[0].get("node", {}).get("text", "") or "").strip()
+
+            dedup_key = shortcode or caption[:80]
+            if dedup_key and dedup_key in seen_keys:
                 continue
-            seen_captions.add(caption)
+            if dedup_key:
+                seen_keys.add(dedup_key)
+
             duration = node.get("video_duration")
+            views = node.get("video_view_count")
+            likes = node.get("edge_liked_by", {}).get("count") or node.get(
+                "edge_media_preview_like", {}
+            ).get("count")
+
             items.append(
                 ReelItem(
-                    caption=caption.strip(),
+                    caption=caption,
                     duration_sec=float(duration) if duration is not None else None,
                     timestamp=node.get("taken_at_timestamp"),
-                    is_video=bool(node.get("is_video", True)),
+                    is_video=True,
+                    view_count=int(views) if views is not None else None,
+                    like_count=int(likes) if likes is not None else None,
+                    shortcode=shortcode,
                 )
             )
-    return items[:12]
+
+    # Rank by public views/likes if available, otherwise recency
+    items.sort(
+        key=lambda r: (
+            r.view_count or 0,
+            r.like_count or 0,
+            r.timestamp or 0,
+        ),
+        reverse=True,
+    )
+    return items[:MAX_TOP_REELS]
 
 
 async def _fetch_instagram(
@@ -121,11 +157,9 @@ async def _fetch_instagram(
             ):
                 user = resp.json().get("data", {}).get("user")
                 if user:
-                    reels = _extract_ig_media_items(user)
+                    reels = _extract_top_ig_reels(user)
                     is_private = bool(user.get("is_private", False))
                     mode = "live" if reels else "partial"
-                    if is_private and not reels:
-                        mode = "partial"
                     return FetchedProfile(
                         data_mode=mode,
                         display_name=user.get("full_name", "") or target.handle,
@@ -133,12 +167,11 @@ async def _fetch_instagram(
                         external_url=user.get("external_url", "") or "",
                         is_private=is_private,
                         reels=reels,
-                        source_note="instagram public profile api",
+                        source_note=f"instagram public profile api ({len(reels)} top reels)",
                     )
         except Exception:
             pass
 
-    # Secondary public HTML OpenGraph attempt
     try:
         resp = await client.get(
             target.canonical_url,
@@ -154,13 +187,15 @@ async def _fetch_instagram(
             og_desc = tags.get("og:description") or tags.get("description", "")
             if og_desc and "login" not in og_title.lower():
                 reels = []
-                if target.target_type in {"reel", "video"}:
-                    reels.append(ReelItem(caption=og_desc, is_video=True))
+                if target.target_type == "reel":
+                    reels.append(
+                        ReelItem(caption=og_desc, is_video=True, shortcode=target.target_id)
+                    )
                 return FetchedProfile(
                     data_mode="partial",
                     display_name=og_title or target.handle,
                     bio=og_desc,
-                    reels=reels,
+                    reels=reels[:MAX_TOP_REELS],
                     source_note="instagram public og metadata",
                 )
     except Exception:
@@ -213,7 +248,7 @@ async def _fetch_youtube(
                     data_mode="partial",
                     display_name=title or target.handle,
                     bio=desc,
-                    reels=reels,
+                    reels=reels[:MAX_TOP_REELS],
                     source_note="youtube public metadata",
                 )
     except Exception:
@@ -229,7 +264,7 @@ async def _fetch_youtube(
 async def fetch_target_metadata(
     target: NormalizedTarget, cache: MetadataCache
 ) -> FetchedProfile:
-    """Fetch public metadata for target with cache + zero-crash fallback."""
+    """Fetch up to top 10 public Reels/metadata for target with cache + fallback."""
     cached = cache.get(target.cache_key)
     if cached is not None:
         return FetchedProfile.from_dict(cached)

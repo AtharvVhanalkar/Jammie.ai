@@ -1,4 +1,5 @@
 __pycache__/
 *.py[cod]
 backend/cache.db
+.env
 .DS_Store

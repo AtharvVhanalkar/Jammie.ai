@@ -2,31 +2,53 @@
 
 from __future__ import annotations
 
+import threading
+import time
+from collections import defaultdict, deque
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from backend.ai_analyzer import analyze_with_ai_or_fallback
 from backend.cache import MetadataCache
+from backend.config import get_allowed_origins, get_rate_limit_per_minute
 from backend.fetcher import fetch_target_metadata
 from backend.normalizer import normalize_input
-from backend.scorer import build_analysis_response
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
-app = FastAPI(title="jammie rate-rost api", version="1.0.0")
+app = FastAPI(title="jammie rate-rost api", version="1.1.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=get_allowed_origins(),
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 _cache = MetadataCache()
+_rate_lock = threading.Lock()
+_rate_buckets: dict[str, deque[float]] = defaultdict(deque)
+
+
+def _enforce_rate_limit(client_ip: str) -> None:
+    limit = get_rate_limit_per_minute()
+    now = time.time()
+    window_start = now - 60.0
+    with _rate_lock:
+        bucket = _rate_buckets[client_ip]
+        while bucket and bucket[0] < window_start:
+            bucket.popleft()
+        if len(bucket) >= limit:
+            raise HTTPException(
+                status_code=429,
+                detail="Rate limit exceeded. Please wait a minute before trying again.",
+            )
+        bucket.append(now)
 
 
 class AnalyzeRequest(BaseModel):
@@ -40,14 +62,17 @@ async def health() -> dict[str, str]:
 
 
 @app.post("/api/analyze")
-async def analyze(payload: AnalyzeRequest) -> dict:
+async def analyze(payload: AnalyzeRequest, request: Request) -> dict:
+    client_ip = request.client.host if request.client else "unknown"
+    _enforce_rate_limit(client_ip)
+
     try:
         target = normalize_input(payload.url)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     profile = await fetch_target_metadata(target, _cache)
-    return build_analysis_response(target, payload.business_type, profile)
+    return await analyze_with_ai_or_fallback(target, payload.business_type, profile)
 
 
 app.mount("/", StaticFiles(directory=str(ROOT_DIR), html=True), name="frontend")

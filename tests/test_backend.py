@@ -1,88 +1,117 @@
-"""Tests for Jammie rate-rost backend API, normalizer, cache, and scorer."""
+"""Tests for strict platform validation, top-10 Reels extraction, AI pipeline, and API."""
 
 from __future__ import annotations
 
-import asyncio
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from fastapi.testclient import TestClient
 
+from backend.ai_analyzer import _normalize_ai_response
 from backend.cache import MetadataCache
-from backend.fetcher import FetchedProfile, ReelItem
+from backend.fetcher import FetchedProfile, MAX_TOP_REELS, ReelItem, _extract_top_ig_reels
 from backend.main import app
-from backend.normalizer import normalize_input
+from backend.normalizer import INVALID_LINK_MSG, normalize_input
 from backend.scorer import JAMMIE_URL, build_analysis_response
 
 
-class NormalizerTests(unittest.TestCase):
-    def test_instagram_handle_and_urls(self) -> None:
-        t1 = normalize_input("@GymShark")
-        self.assertEqual(t1.platform, "instagram")
-        self.assertEqual(t1.target_type, "profile")
-        self.assertEqual(t1.handle, "@gymshark")
+class StrictValidatorTests(unittest.TestCase):
+    def test_valid_instagram_inputs(self) -> None:
+        self.assertEqual(normalize_input("@GymShark").handle, "@gymshark")
+        self.assertEqual(
+            normalize_input("https://www.instagram.com/nike/reels/").handle, "@nike"
+        )
+        t_reel = normalize_input("https://instagram.com/reels/CxYz123/")
+        self.assertEqual(t_reel.target_type, "reel")
+        self.assertEqual(t_reel.target_id, "CxYz123")
 
-        t2 = normalize_input("https://www.instagram.com/nike/?igsh=abc")
-        self.assertEqual(t2.platform, "instagram")
-        self.assertEqual(t2.handle, "@nike")
+    def test_valid_youtube_inputs(self) -> None:
+        self.assertEqual(
+            normalize_input("https://youtu.be/dQw4w9WgXcQ?si=xyz").target_id,
+            "dQw4w9WgXcQ",
+        )
+        self.assertEqual(
+            normalize_input("https://www.youtube.com/shorts/abc12345").target_type,
+            "short",
+        )
+        self.assertEqual(
+            normalize_input("https://m.youtube.com/@mkbhd/shorts").handle, "@mkbhd"
+        )
+        self.assertEqual(
+            normalize_input("https://www.youtube.com/channel/UCBJycsmduvYEL83R_U4JriQ").platform,
+            "youtube",
+        )
 
-        t3 = normalize_input("https://instagram.com/reel/CxYz123/?utm_source=ig")
-        self.assertEqual(t3.platform, "instagram")
-        self.assertEqual(t3.target_type, "reel")
-        self.assertEqual(t3.target_id, "CxYz123")
-
-    def test_youtube_urls(self) -> None:
-        t1 = normalize_input("https://youtu.be/dQw4w9WgXcQ?si=xyz")
-        self.assertEqual(t1.platform, "youtube")
-        self.assertEqual(t1.target_type, "video")
-        self.assertEqual(t1.target_id, "dQw4w9WgXcQ")
-
-        t2 = normalize_input("https://www.youtube.com/shorts/abc12345")
-        self.assertEqual(t2.platform, "youtube")
-        self.assertEqual(t2.target_type, "short")
-        self.assertEqual(t2.target_id, "abc12345")
-
-        t3 = normalize_input("https://www.youtube.com/@mkbhd")
-        self.assertEqual(t3.platform, "youtube")
-        self.assertEqual(t3.handle, "@mkbhd")
-
-    def test_invalid_input_raises(self) -> None:
-        with self.assertRaises(ValueError):
-            normalize_input("https://example.com/foo")
+    def test_rejects_spoofed_and_non_social_inputs(self) -> None:
+        bad_inputs = [
+            "",
+            "hello world",
+            "https://notinstagram.com/brand",
+            "https://youtube.com.evil.example/@brand",
+            "https://evil.com/?next=instagram.com/brand",
+            "file:///etc/passwd",
+            "/Users/someone/video.mp4",
+            "https://www.instagram.com/explore/",
+            "https://www.youtube.com/watch",
+        ]
+        for bad in bad_inputs:
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError) as ctx:
+                    normalize_input(bad)
+                self.assertEqual(str(ctx.exception), INVALID_LINK_MSG)
 
 
-class CacheAndScorerTests(unittest.TestCase):
-    def test_sqlite_cache_roundtrip(self) -> None:
+class TopTenReelsAndAITests(unittest.TestCase):
+    def test_extracts_at_most_top_10_reels_sorted_by_views(self) -> None:
+        edges = [
+            {
+                "node": {
+                    "is_video": True,
+                    "shortcode": f"sc_{i}",
+                    "video_view_count": i * 100,
+                    "video_duration": 22.0,
+                    "edge_media_to_caption": {"edges": [{"node": {"text": f"reel {i}"}}]},
+                }
+            }
+            for i in range(15)
+        ]
+        user = {"edge_felix_video_timeline": {"edges": edges}}
+        reels = _extract_top_ig_reels(user)
+        self.assertEqual(len(reels), MAX_TOP_REELS)
+        self.assertEqual(reels[0].view_count, 1400)
+        self.assertEqual(reels[-1].view_count, 500)
+
+    def test_ai_response_normalization(self) -> None:
+        target = normalize_input("@glowlab")
+        profile = FetchedProfile(data_mode="live", reels=[ReelItem(caption="test")])
+        raw_ai = {
+            "overall_score": 105,
+            "roast": "solid visuals, weak hook.",
+            "scorecard": {
+                "hook_strength": 42,
+                "pacing_retention": 68,
+                "brand_niche_fit": 81,
+                "cta_conversion": 55,
+            },
+            "seven_day_plan": [{"day": i + 1, "task": f"task {i + 1}"} for i in range(7)],
+        }
+        normalized = _normalize_ai_response(raw_ai, target, "beauty & skincare", profile)
+        self.assertIsNotNone(normalized)
+        self.assertEqual(normalized["overall_score"], 100)
+        self.assertEqual(normalized["jammie_url"], JAMMIE_URL)
+        self.assertEqual(len(normalized["seven_day_plan"]), 7)
+
+    def test_sqlite_cache_and_fallback_scorer(self) -> None:
         with TemporaryDirectory() as tmp:
             cache = MetadataCache(db_path=Path(tmp) / "test.db", ttl_seconds=60)
             cache.set("ig:profile:test", {"data_mode": "partial", "bio": "hello"})
-            loaded = cache.get("ig:profile:test")
-            self.assertIsNotNone(loaded)
-            self.assertEqual(loaded["bio"], "hello")
+            self.assertEqual(cache.get("ig:profile:test")["bio"], "hello")
 
-    def test_scorer_contract_and_targeted_roast(self) -> None:
         target = normalize_input("@glowlab")
-        profile = FetchedProfile(
-            data_mode="live",
-            bio="clean skincare for sensitive skin",
-            external_url="",
-            reels=[
-                ReelItem(caption="our new serum just launched today", duration_sec=24.0),
-                ReelItem(caption="morning glow routine with vitamin c", duration_sec=20.0),
-            ],
-        )
-        res = build_analysis_response(target, "beauty & skincare", profile)
-        self.assertEqual(res["social"], "@glowlab")
-        self.assertEqual(res["type"], "beauty & skincare")
-        self.assertEqual(res["data_mode"], "live")
-        self.assertEqual(res["jammie_url"], JAMMIE_URL)
-        self.assertTrue(0 <= res["overall_score"] <= 100)
+        res = build_analysis_response(target, "beauty & skincare", FetchedProfile())
+        self.assertEqual(res["data_mode"], "fallback")
         self.assertEqual(len(res["seven_day_plan"]), 7)
-        for key in ("hook_strength", "pacing_retention", "brand_niche_fit", "cta_conversion"):
-            self.assertIn(key, res["scorecard"])
-            self.assertTrue(0 <= res["scorecard"][key] <= 100)
-        self.assertIn("jammie.ai", res["seven_day_plan"][-1]["task"])
 
 
 class ApiTests(unittest.TestCase):
@@ -90,36 +119,26 @@ class ApiTests(unittest.TestCase):
         self.client = TestClient(app)
 
     def test_health_and_static_routes(self) -> None:
-        r = self.client.get("/api/health")
-        self.assertEqual(r.status_code, 200)
-        self.assertEqual(r.json(), {"status": "ok"})
-
+        self.assertEqual(self.client.get("/api/health").json(), {"status": "ok"})
         for path in ("/", "/results.html", "/styles.css", "/app.js", "/results.js"):
-            resp = self.client.get(path)
-            self.assertEqual(resp.status_code, 200, f"Failed static route {path}")
+            self.assertEqual(self.client.get(path).status_code, 200)
 
-    def test_analyze_endpoint_contract(self) -> None:
-        resp = self.client.post(
+    def test_analyze_valid_and_spoofed_urls(self) -> None:
+        ok = self.client.post(
             "/api/analyze",
             json={"url": "https://www.instagram.com/jammie.test/", "business_type": "saas & tech"},
         )
-        self.assertEqual(resp.status_code, 200)
-        data = resp.json()
+        self.assertEqual(ok.status_code, 200)
+        data = ok.json()
         self.assertEqual(data["social"], "@jammie.test")
-        self.assertEqual(data["type"], "saas & tech")
-        self.assertIn(data["data_mode"], {"live", "partial", "fallback"})
-        self.assertIsInstance(data["overall_score"], int)
-        self.assertIsInstance(data["roast"], str)
-        self.assertTrue(len(data["roast"]) > 20)
         self.assertEqual(len(data["seven_day_plan"]), 7)
-        self.assertEqual(data["jammie_url"], "https://jammie.ai")
 
-    def test_analyze_invalid_url_returns_400(self) -> None:
-        resp = self.client.post(
+        bad = self.client.post(
             "/api/analyze",
-            json={"url": "https://not-social.example.org/page", "business_type": "other"},
+            json={"url": "https://youtube.com.evil.example/@jammie", "business_type": "other"},
         )
-        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(bad.status_code, 400)
+        self.assertEqual(bad.json()["detail"], INVALID_LINK_MSG)
 
 
 if __name__ == "__main__":

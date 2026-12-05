@@ -68,17 +68,61 @@
   }
 
   function detectSocialPlatform(rawValue) {
-    const value = rawValue.trim().toLowerCase();
-    if (!value) return null;
+    const value = rawValue.trim();
+    if (!value || /\s/.test(value)) return null;
 
-    if (/^@[a-z0-9._]{1,30}$/i.test(value)) return "instagram";
+    if (/^@[a-z0-9](?:[a-z0-9._]{0,28}[a-z0-9])?$/i.test(value)) {
+      return "instagram";
+    }
 
-    const hasInstagram = value.includes("instagram.com");
-    const hasYouTube =
-      value.includes("youtube.com") || value.includes("youtu.be");
+    if (/^(\/|\\|file:|javascript:|data:)/i.test(value)) {
+      return null;
+    }
 
-    if (hasInstagram) return "instagram";
-    if (hasYouTube) return "youtube";
+    try {
+      const parsed = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`);
+      const host = parsed.hostname.toLowerCase();
+      const segments = parsed.pathname.split("/").filter(Boolean);
+
+      if (host === "instagram.com" || host === "www.instagram.com" || host === "m.instagram.com") {
+        if (segments.length === 2 && /^(reel|reels)$/i.test(segments[0])) {
+          return /^[a-z0-9_-]{3,64}$/i.test(segments[1]) ? "instagram" : null;
+        }
+        if (segments.length === 1 || (segments.length === 2 && /^reels$/i.test(segments[1]))) {
+          const handle = segments[0].replace(/^@/, "");
+          const reserved = new Set(["p", "reel", "reels", "tv", "stories", "explore", "accounts", "direct"]);
+          if (!reserved.has(handle.toLowerCase()) && /^[a-z0-9](?:[a-z0-9._]{0,28}[a-z0-9])?$/i.test(handle)) {
+            return "instagram";
+          }
+        }
+        return null;
+      }
+
+      if (host === "youtu.be" || host === "www.youtu.be") {
+        return segments.length === 1 && /^[a-z0-9_-]{4,64}$/i.test(segments[0]) ? "youtube" : null;
+      }
+
+      if (host === "youtube.com" || host === "www.youtube.com" || host === "m.youtube.com") {
+        if (segments.length === 1 && segments[0] === "watch") {
+          const v = parsed.searchParams.get("v") || "";
+          return /^[a-z0-9_-]{4,64}$/i.test(v) ? "youtube" : null;
+        }
+        if (segments.length === 2 && /^shorts$/i.test(segments[0])) {
+          return /^[a-z0-9_-]{4,64}$/i.test(segments[1]) ? "youtube" : null;
+        }
+        if (segments.length >= 1 && segments.length <= 2 && segments[0].startsWith("@")) {
+          if (segments.length === 2 && !/^(shorts|videos|streams)$/i.test(segments[1])) return null;
+          return /^@[a-z0-9](?:[a-z0-9._]{0,28}[a-z0-9])?$/i.test(segments[0]) ? "youtube" : null;
+        }
+        if ((segments.length === 2 || segments.length === 3) && /^(channel|c|user)$/i.test(segments[0])) {
+          if (segments.length === 3 && !/^(shorts|videos|streams)$/i.test(segments[2])) return null;
+          return /^[a-z0-9_-]{4,64}$/i.test(segments[1]) ? "youtube" : null;
+        }
+      }
+    } catch {
+      return null;
+    }
+
     return null;
   }
 
