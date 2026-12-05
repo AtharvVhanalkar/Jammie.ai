@@ -148,7 +148,7 @@ body {
 /* centered hero section */
 .hero {
   position: relative;
-  z-index: 5;
+  z-index: 15;
   flex: 1;
   display: flex;
   align-items: center;
@@ -358,14 +358,18 @@ body {
   top: calc(100% + 8px);
   left: 0;
   right: 0;
-  z-index: 30;
+  z-index: 40;
   list-style: none;
   background-color: var(--cream);
   border: 2px solid var(--espresso);
   border-radius: 22px;
   padding: 8px;
-  max-height: 240px;
+  max-height: 220px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(30, 25, 24, 0.28) transparent;
   box-shadow: 0 16px 36px rgba(30, 25, 24, 0.24);
   display: grid;
   grid-template-columns: 1fr;
@@ -1226,6 +1230,196 @@ body {
   opacity: 0.45;
 }
 
+/* hero jam bottle mascot with smiling droplets */
+.jam-mascot {
+  position: relative;
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin-bottom: 6px;
+  cursor: pointer;
+  transform-origin: bottom center;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 12px 24px rgba(30, 25, 24, 0.24));
+  animation: jamIdleFloat 3.2s ease-in-out infinite;
+}
+
+.jam-mascot:hover {
+  transform: scale(1.04) translateY(-4px);
+}
+
+.jam-mascot:focus-visible {
+  outline: 3px solid var(--espresso);
+  outline-offset: 6px;
+  border-radius: 24px;
+}
+
+.jam-mascot-svg {
+  display: block;
+  width: clamp(148px, 22vw, 188px);
+  height: auto;
+  overflow: visible;
+}
+
+.jam-fill {
+  transition: fill 0.28s ease;
+}
+
+.jam-lid {
+  transform-origin: 70px 58px;
+  animation: jamLidIdle 3.2s ease-in-out infinite;
+}
+
+/* smile expressions controlled by data-mood */
+.jam-mouth {
+  display: none;
+}
+
+.jam-mascot[data-mood="happy"] .jam-mouth-happy,
+.jam-mascot[data-mood="laugh"] .jam-mouth-laugh,
+.jam-mascot[data-mood="cheeky"] .jam-mouth-cheeky,
+.jam-mascot[data-mood="wow"] .jam-mouth-wow {
+  display: block;
+}
+
+/* automatic floating smiling droplets */
+.jam-droplet {
+  transform-origin: center;
+}
+
+.jam-droplet-1 {
+  animation: dropletFloatA 2.8s ease-in-out infinite;
+}
+
+.jam-droplet-2 {
+  animation: dropletFloatB 3.1s ease-in-out 0.4s infinite;
+}
+
+.jam-droplet-3 {
+  animation: dropletFloatA 2.6s ease-in-out 0.9s infinite;
+}
+
+.jam-mascot.is-bouncing {
+  animation: jamJarDance 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.jam-mascot.is-bouncing .jam-lid {
+  animation: jamLidPop 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.jam-mascot.is-bouncing .jam-droplet-1 {
+  animation: dropletPopLeft 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.jam-mascot.is-bouncing .jam-droplet-2,
+.jam-mascot.is-bouncing .jam-droplet-3 {
+  animation: dropletPopRight 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes jamIdleFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(1.5deg);
+  }
+}
+
+@keyframes jamLidIdle {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-2.5px) rotate(-2deg);
+  }
+}
+
+@keyframes dropletFloatA {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-4deg);
+  }
+  50% {
+    transform: translate(-3px, -10px) rotate(5deg);
+  }
+}
+
+@keyframes dropletFloatB {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(4deg);
+  }
+  50% {
+    transform: translate(4px, -11px) rotate(-5deg);
+  }
+}
+
+@keyframes dropletPopLeft {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  38% {
+    transform: translate(-14px, -16px) scale(1.18) rotate(-12deg);
+  }
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes dropletPopRight {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  38% {
+    transform: translate(14px, -16px) scale(1.18) rotate(12deg);
+  }
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes jamJarDance {
+  0% {
+    transform: scale(1, 1) rotate(0deg) translateY(0);
+  }
+  18% {
+    transform: scale(1.14, 0.85) rotate(-7deg) translateY(4px);
+  }
+  42% {
+    transform: scale(0.92, 1.12) rotate(8deg) translateY(-18px);
+  }
+  65% {
+    transform: scale(1.06, 0.94) rotate(-5deg) translateY(-5px);
+  }
+  84% {
+    transform: scale(0.98, 1.03) rotate(3deg) translateY(-2px);
+  }
+  100% {
+    transform: scale(1, 1) rotate(0deg) translateY(0);
+  }
+}
+
+@keyframes jamLidPop {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  28% {
+    transform: translateY(-20px) rotate(-20deg);
+  }
+  58% {
+    transform: translateY(-10px) rotate(12deg);
+  }
+  82% {
+    transform: translateY(-3px) rotate(-4deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
 /* footer info popover */
 .info-popover {
   position: fixed;
@@ -1353,6 +1547,11 @@ body {
 
   .link-chip-value {
     max-width: 180px;
+  }
+
+  .jam-mascot-svg {
+    width: 136px;
+    height: auto;
   }
 
   .footer-pill {
