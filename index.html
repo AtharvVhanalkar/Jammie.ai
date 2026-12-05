@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
 </head>
 <body>
   <div class="page-shell">
@@ -42,6 +42,7 @@
             </svg>
           </span>
           <span class="brand-name">jammie</span>
+          <span class="brand-badge">roast lab</span>
         </a>
       </nav>
     </header>
@@ -72,6 +73,16 @@
               class="url-input"
               aria-describedby="url-feedback"
             />
+            <span class="platform-badge" id="platform-badge" hidden></span>
+            <button
+              type="button"
+              id="clear-url-btn"
+              class="input-clear-btn"
+              aria-label="clear url"
+              hidden
+            >
+              ×
+            </button>
             <span class="required-star" aria-hidden="true" title="required">*</span>
           </div>
 
@@ -159,15 +170,24 @@
       </div>
     </section>
 
+    <!-- info popover for footer links -->
+    <div class="info-popover" id="info-popover" role="dialog" aria-modal="false" aria-labelledby="info-popover-title" hidden>
+      <div class="info-popover-header">
+        <span class="info-popover-title" id="info-popover-title">what is jammie?</span>
+        <button type="button" class="info-popover-close" id="info-popover-close" aria-label="close">×</button>
+      </div>
+      <p class="info-popover-body" id="info-popover-body"></p>
+    </div>
+
     <!-- bottom-right floating footer pill -->
     <footer class="footer-pill" aria-label="legal and info links">
-      <a href="#what-is-jammie" class="footer-link">what is jammie?</a>
-      <a href="#privacy" class="footer-link">privacy</a>
-      <a href="#terms" class="footer-link">terms</a>
-      <a href="#data-deletion" class="footer-link">data deletion</a>
+      <a href="#what-is-jammie" class="footer-link" data-info="what-is-jammie">what is jammie?</a>
+      <a href="#privacy" class="footer-link" data-info="privacy">privacy</a>
+      <a href="#terms" class="footer-link" data-info="terms">terms</a>
+      <a href="#data-deletion" class="footer-link" data-info="data-deletion">data deletion</a>
     </footer>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

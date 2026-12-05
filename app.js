@@ -11,6 +11,13 @@
   );
   const feedback = document.getElementById("url-feedback");
   const submitBtn = document.getElementById("submit-btn");
+  const clearUrlBtn = document.getElementById("clear-url-btn");
+  const platformBadge = document.getElementById("platform-badge");
+  const infoPopover = document.getElementById("info-popover");
+  const infoPopoverTitle = document.getElementById("info-popover-title");
+  const infoPopoverBody = document.getElementById("info-popover-body");
+  const infoPopoverClose = document.getElementById("info-popover-close");
+  const footerLinks = Array.from(document.querySelectorAll(".footer-link[data-info]"));
 
   const PLACEHOLDER_CATEGORY = "select your business type...";
   const LOADING_BTN_TEXT = "scoring your feed...";
@@ -24,7 +31,36 @@
   function syncContentEmptyState() {
     const wrap = contentInput.closest(".input-wrap");
     if (!wrap) return;
-    wrap.dataset.empty = contentInput.value.trim() === "" ? "true" : "false";
+    const isEmpty = contentInput.value.trim() === "";
+    wrap.dataset.empty = isEmpty ? "true" : "false";
+    if (clearUrlBtn) {
+      clearUrlBtn.hidden = isEmpty;
+    }
+    const platform = detectSocialPlatform(contentInput.value);
+    if (platform) {
+      wrap.dataset.platform = platform;
+      if (platformBadge) {
+        platformBadge.textContent = platform === "instagram" ? "ig" : "yt";
+        platformBadge.hidden = false;
+      }
+    } else {
+      delete wrap.dataset.platform;
+      if (platformBadge) {
+        platformBadge.hidden = true;
+      }
+    }
+  }
+
+  function triggerShake(el) {
+    const target = el.closest(".input-wrap") || el;
+    target.classList.remove("is-shaking");
+    void target.offsetWidth;
+    target.classList.add("is-shaking");
+    target.addEventListener(
+      "animationend",
+      () => target.classList.remove("is-shaking"),
+      { once: true }
+    );
   }
 
   function syncCategoryState() {
@@ -147,6 +183,18 @@
     }
   });
 
+  if (clearUrlBtn) {
+    clearUrlBtn.addEventListener("click", () => {
+      contentInput.value = "";
+      contentInput.removeAttribute("aria-invalid");
+      syncContentEmptyState();
+      if (categoryTrigger.getAttribute("aria-invalid") !== "true") {
+        feedback.textContent = "";
+      }
+      contentInput.focus();
+    });
+  }
+
   contentInput.addEventListener("input", () => {
     syncContentEmptyState();
     const platform = detectSocialPlatform(contentInput.value);
@@ -182,18 +230,22 @@
 
     if (!socialValid && !categoryValid) {
       feedback.textContent = INVALID_BOTH_MSG;
+      triggerShake(contentInput);
+      triggerShake(categoryTrigger);
       contentInput.focus();
       return;
     }
 
     if (!socialValid) {
       feedback.textContent = INVALID_SOCIAL_MSG;
+      triggerShake(contentInput);
       contentInput.focus();
       return;
     }
 
     if (!categoryValid) {
       feedback.textContent = INVALID_CATEGORY_MSG;
+      triggerShake(categoryTrigger);
       categoryTrigger.focus();
       openDropdown();
       return;
@@ -215,5 +267,57 @@
       });
       window.location.href = `results.html?${params.toString()}`;
     }, 650);
+  });
+
+  // Footer info popover
+  const infoCopy = {
+    "what-is-jammie": {
+      title: "what is jammie?",
+      body: "a quick content critique & 7-day fix planner for founders and creators.",
+    },
+    privacy: {
+      title: "privacy",
+      body: "we only inspect public profile or post links you paste here.",
+    },
+    terms: {
+      title: "terms",
+      body: "scores and roasts are editorial feedback to help sharpen your content.",
+    },
+    "data-deletion": {
+      title: "data deletion",
+      body: "nothing is stored permanently in this frontend preview.",
+    },
+  };
+
+  function closeInfoPopover() {
+    if (infoPopover) infoPopover.hidden = true;
+  }
+
+  footerLinks.forEach((link) => {
+    link.addEventListener("click", (event) => {
+      const key = link.dataset.info;
+      const entry = infoCopy[key];
+      if (!entry || !infoPopover) return;
+      event.preventDefault();
+      const isSameOpen =
+        !infoPopover.hidden && infoPopoverTitle.textContent === entry.title;
+      if (isSameOpen) {
+        closeInfoPopover();
+        return;
+      }
+      infoPopoverTitle.textContent = entry.title;
+      infoPopoverBody.textContent = entry.body;
+      infoPopover.hidden = false;
+    });
+  });
+
+  if (infoPopoverClose) {
+    infoPopoverClose.addEventListener("click", closeInfoPopover);
+  }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeInfoPopover();
+    }
   });
 })();
