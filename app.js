@@ -420,4 +420,39 @@
       closeInfoPopover();
     }
   });
+
+  // Hero jam bottle mascot animation, smile & flavor cycle
+  const jamMascot = document.getElementById("jam-mascot");
+  if (jamMascot) {
+    const flavors = [
+      { name: "honey", color: "#F5A623" },
+      { name: "berry", color: "#8A2BE2" },
+      { name: "cocoa", color: "#6F3E28" },
+      { name: "matcha", color: "#65A33A" },
+      { name: "tangerine", color: "#E86A17" },
+      { name: "strawberry", color: "#D8162C" },
+    ];
+    const moods = ["happy", "laugh", "cheeky", "wow"];
+    let flavorIndex = 0;
+    let moodIndex = 0;
+
+    jamMascot.addEventListener("click", () => {
+      flavorIndex = (flavorIndex + 1) % flavors.length;
+      moodIndex = (moodIndex + 1) % moods.length;
+      const nextFlavor = flavors[flavorIndex];
+      jamMascot.style.setProperty("--jam-color", nextFlavor.color);
+      jamMascot.dataset.flavor = nextFlavor.name;
+      jamMascot.dataset.mood = moods[moodIndex];
+
+      jamMascot.classList.remove("is-bouncing");
+      void jamMascot.offsetWidth;
+      jamMascot.classList.add("is-bouncing");
+    });
+
+    jamMascot.addEventListener("animationend", (event) => {
+      if (event.target === jamMascot) {
+        jamMascot.classList.remove("is-bouncing");
+      }
+    });
+  }
 })();
