@@ -116,7 +116,7 @@
     "hook strength": "hook_strength",
     "pacing & retention": "pacing_retention",
     "brand & niche fit": "brand_niche_fit",
-    "cta & conversion": "cta_conversion",
+    "audio & video quality": "cta_conversion",
   };
 
   async function requestAnalysis(url, businessType) {
