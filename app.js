@@ -269,7 +269,12 @@
       url,
       business_type: businessType || "other",
     });
-    const endpoints = ["/api/analyze", "http://127.0.0.1:8000/api/analyze"];
+    const isLocalHost =
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1";
+    const endpoints = isLocalHost
+      ? ["/api/analyze", "http://127.0.0.1:8000/api/analyze"]
+      : ["/api/analyze"];
 
     let lastError = null;
     for (const endpoint of endpoints) {

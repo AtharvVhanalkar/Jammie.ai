@@ -3,4 +3,5 @@ __pycache__/
 backend/cache.db
 .env
 .venv/
+.vercel/
 .DS_Store
