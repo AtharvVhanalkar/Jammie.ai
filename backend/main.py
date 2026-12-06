@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import threading
 import time
 from collections import defaultdict, deque
@@ -83,4 +84,5 @@ async def analyze(payload: AnalyzeRequest, request: Request) -> dict:
     return result
 
 
-app.mount("/", StaticFiles(directory=str(ROOT_DIR), html=True), name="frontend")
+if ROOT_DIR.is_dir() and not os.getenv("VERCEL"):
+    app.mount("/", StaticFiles(directory=str(ROOT_DIR), html=True), name="frontend")
