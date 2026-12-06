@@ -925,9 +925,10 @@
     if (roastBodyEl) {
       roastBodyEl.innerHTML = "";
       const fallbackTitles = [
-        "what is holding your videos back",
-        "why viewers drop off",
-        "wasted momentum on your page",
+        "slow warm-up",
+        "halfway drop-off",
+        "weak watch-through",
+        "missing viewer step",
       ];
       const cards =
         Array.isArray(data.problem_cards) && data.problem_cards.length > 0

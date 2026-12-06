@@ -553,11 +553,11 @@ def _build_problem_cards(
     n_reels = len(profile.reels)
     card_templates = {
         "hook_strength": (
-            "weak opening grab",
+            "slow warm-up",
             f"across {n_reels} fetched reels, your opening lines do not stop thumbs in the first 3 seconds, so viewers swipe away before your point even starts.",
         ),
         "pacing_retention": (
-            "slow elevator pacing",
+            "halfway drop-off",
             f"across {n_reels} fetched reels, your videos linger too long in setup before reaching the payoff, which causes people to drop off halfway through.",
         ),
         "brand_niche_fit": (
@@ -565,7 +565,7 @@ def _build_problem_cards(
             f"across {n_reels} fetched reels, your captions and framing rarely signal your {business_type} offer, leaving cold viewers unsure why to follow.",
         ),
         "cta_conversion": (
-            "missing viewer next step",
+            "missing viewer step",
             f"across {n_reels} fetched reels, your videos end without telling viewers what to do next, so people watch passively and leave without acting.",
         ),
     }

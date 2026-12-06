@@ -127,7 +127,7 @@ def _build_prompt(
         "{\n"
         '  "roast": "<3 short, punchy paragraphs separated by blank lines (\\n\\n), totaling roughly 110-150 words>",\n'
         '  "problem_cards": [\n'
-        '    {"title": "<2-5 word problem heading>", "detail": "<1-2 punchy, humorous sentences using you/your explaining what is wrong and why it hurts>"}\n'
+        '    {"title": "<2-4 word specific problem heading like slow warm-up, halfway drop-off, weak watch-through, or missing viewer step>", "detail": "<1-2 punchy, humorous sentences using you/your explaining what is wrong and why it hurts>"}\n'
         "  ],\n"
         '  "scorecard_notes": {\n'
         '    "hook_strength": "<1 simple sentence about first 3 seconds attention>",\n'
@@ -158,7 +158,7 @@ def _build_prompt(
         "6. If INPUT.fetch_status is 'zero_reels_confirmed': roast you hilariously across 3 short paragraphs for submitting an account with 0 reels posted yet, explain in scorecard_notes that 0 reels are posted yet, and build the 7-day plan starting from filming and publishing your first reel.\n"
         "7. If INPUT.fetch_status is 'fetched': anchor every day and roast point in real observed facts from INPUT.top_reels. Across seven_day_plan, weave in turning weak openings into store-relevant hooks, connecting every video to your store or core offer with one clear viewer step, and preparing ready-to-approve drafts ahead of time to test two opening angles.\n"
         "8. ZERO MENTION OF JAMMIE IN THE 7-DAY PLAN: Strictly NEVER mention 'Jammie', 'jammie.ai', 'sign up', 'waitlist', or tell the user to visit any website anywhere inside seven_day_plan (day 1 through day 7). On day 7, focus on reviewing the week's strongest angle and highlight that doing this daily hook writing, store matching, and draft preparation manually is where most founders burn out alongside running a business.\n"
-        "9. PROBLEM CARDS: Return one card in problem_cards per real problem observed in INPUT.top_reels and INPUT.weakest_areas (2-4 cards when reels are fetched). Each card has a short title and a brief, sharp detail using 'you'/'your' (no @handle, no parentheses, no '&', no acronyms).\n"
+        "9. PROBLEM CARDS: Return one card in problem_cards per real problem observed in INPUT.top_reels and INPUT.weakest_areas (2-4 cards when reels are fetched). Each card needs a short 2-4 word heading naming the exact issue (like 'slow warm-up', 'halfway drop-off', 'weak watch-through', or 'missing viewer step'—never vague titles like 'what is holding your videos back' or 'why viewers drop off') and a brief, sharp detail using 'you'/'your' (no @handle, no parentheses, no '&', no acronyms).\n"
         "10. Use lowercase editorial style.\n\n"
         f"INPUT:\n{json.dumps(context)}"
     )
