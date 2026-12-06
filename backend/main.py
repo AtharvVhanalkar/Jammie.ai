@@ -84,5 +84,5 @@ async def analyze(payload: AnalyzeRequest, request: Request) -> dict:
     return result
 
 
-if ROOT_DIR.is_dir() and not os.getenv("VERCEL"):
+if (ROOT_DIR / "index.html").is_file():
     app.mount("/", StaticFiles(directory=str(ROOT_DIR), html=True), name="frontend")
