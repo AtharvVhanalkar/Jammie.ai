@@ -265,36 +265,88 @@ def _build_blocked_roast(
 
 
 def _build_zero_reels_plan(business_type: str) -> list[dict[str, Any]]:
-    tasks = [
-        f"write one simple 20-second script for your first reel introducing your {business_type} offer and why someone should care.",
-        "film your very first reel in good natural light—start speaking or showing the product within the first 3 seconds.",
-        "edit out every silent pause and add large, easy-to-read on-screen text for the opening line.",
-        "write a short, clear caption that ends with one simple next step, like asking viewers to comment or check your bio link.",
-        "publish your first reel and reply to every single comment or question it gets within the first hour.",
-        f"film and post reel number two answering the most common question a {business_type} customer asks you.",
-        f"review how your first two reels performed, lock in a weekly posting habit, and grow your reach faster on {JAMMIE_URL}.",
+    entries = [
+        (
+            "plan your first clear reel",
+            f"write one simple 20-second script introducing your {business_type} offer so your very first post has a single clear message.",
+        ),
+        (
+            "film the visual payoff first",
+            "show the product or main result within the first 3 seconds so scrolling viewers immediately see why to stop.",
+        ),
+        (
+            "tighten the edit and opening text",
+            "cut silent pauses and place large readable text on screen so people follow along even with sound off.",
+        ),
+        (
+            "give viewers one clear next step",
+            "end your caption with one simple instruction like asking viewers to comment a question or visit your bio link.",
+        ),
+        (
+            "publish and reply to early responses",
+            "post your first reel and reply directly to early comments to learn what first-time viewers actually want to know.",
+        ),
+        (
+            "test a second angle from zero",
+            f"film a second reel answering a real {business_type} customer question so you can compare which opening holds attention better.",
+        ),
+        (
+            "build a repeatable weekly draft rhythm",
+            "review which of your first two reels held attention best and batch-write three ready-to-approve drafts for next week—though keeping up daily hook writing and store matching manually every week is where most founders burn out.",
+        ),
     ]
     progress_steps = [60, 65, 70, 75, 80, 85, 90]
     return [
-        {"day": idx + 1, "task": task, "progress": progress_steps[idx]}
-        for idx, task in enumerate(tasks)
+        {
+            "day": idx + 1,
+            "focus": focus,
+            "task": task,
+            "progress": progress_steps[idx],
+        }
+        for idx, (focus, task) in enumerate(entries)
     ]
 
 
 def _build_blocked_plan(business_type: str) -> list[dict[str, Any]]:
-    tasks = [
-        f"open your last 5 {business_type} videos and check whether the first 3 seconds show a clear reason to keep watching.",
-        "trim any slow intro or silent pause out of your next video draft before publishing.",
-        f"check that your bio and recent captions clearly state who your {business_type} page helps.",
-        "add one direct next step at the end of your next caption, such as asking viewers to comment or visit your bio link.",
-        "test a direct reel or video link here once public access is available, or compare two opening lines on your next post.",
-        f"reply to your most common {business_type} customer question with a focused 20-second video.",
-        f"track your 7-day reach progress and streamline your weekly video workflow on {JAMMIE_URL}.",
+    entries = [
+        (
+            "check your first 3 seconds",
+            f"review your last 5 {business_type} videos and cut slow greetings so viewers see the main point within 3 seconds.",
+        ),
+        (
+            "cut slow intros and dead pauses",
+            "trim silent pauses out of your next draft so watch-through flow stays steady from start to finish.",
+        ),
+        (
+            "sharpen your store and audience angle",
+            f"make sure your bio and captions clearly state who your {business_type} page helps so visitors know why to follow.",
+        ),
+        (
+            "add one clear viewer step",
+            "end your next caption with one direct step like saving the post or visiting your bio link so viewers actually take action.",
+        ),
+        (
+            "test two openings ahead of time",
+            "prepare two different 3-second opening lines for your next video idea instead of guessing on the spot.",
+        ),
+        (
+            "answer one real customer question",
+            f"turn your most common {business_type} buyer question into a focused 20-second video linked cleanly to your offer.",
+        ),
+        (
+            "set up a repeatable weekly draft rhythm",
+            "review which opening and next step got the best response and prepare three ready-to-approve drafts ahead of time—though sustaining that daily pace manually alongside running a business is where most founders burn out.",
+        ),
     ]
     progress_steps = [60, 65, 70, 75, 80, 85, 90]
     return [
-        {"day": idx + 1, "task": task, "progress": progress_steps[idx]}
-        for idx, task in enumerate(tasks)
+        {
+            "day": idx + 1,
+            "focus": focus,
+            "task": task,
+            "progress": progress_steps[idx],
+        }
+        for idx, (focus, task) in enumerate(entries)
     ]
 
 
@@ -312,11 +364,12 @@ def _build_roast(
     ordered = sorted(scorecard.items(), key=lambda kv: kv[1])
     weakest_key, weakest_val = ordered[0]
     second_key, second_val = ordered[1]
+    strongest_key, strongest_val = ordered[-1]
 
     labels = {
         "hook_strength": "first 3 seconds attention",
         "pacing_retention": "watch-through flow",
-        "brand_niche_fit": "audience & store match",
+        "brand_niche_fit": "audience and store match",
         "cta_conversion": "clear next step for viewers",
     }
 
@@ -324,34 +377,53 @@ def _build_roast(
     if profile.reels and profile.reels[0].caption:
         first_line = profile.reels[0].caption.splitlines()[0][:55].strip()
         if first_line:
-            sample_opener = f' (opening with "{first_line}..." is not stopping anyone mid-scroll)'
+            sample_opener = f' like "{first_line}"'
 
-    roast_lines = {
+    n_reels = len(profile.reels)
+    para1_map = {
         "hook_strength": (
-            f"{target.handle} opens its {business_type} videos like a terms-of-service update{sample_opener}. "
-            f"with {weakest_val}% on first 3 seconds attention, people swipe past before they even figure out what you offer."
+            f"you are opening your {business_type} videos{sample_opener} with all the urgency of a waiting room magazine. "
+            f"across {n_reels} fetched reels, your {labels[weakest_key]} sits at {weakest_val} percent, which means your best ideas are getting buried before anyone even hears your point."
         ),
         "pacing_retention": (
-            f"{target.handle}'s {business_type} videos move like a waiting room ({weakest_val}% watch-through flow). "
-            f"dragging out the setup is the fastest way to turn a decent idea into a two-second swipe-away."
+            f"your {business_type} videos move like a slow elevator stuck between floors, landing at {weakest_val} percent on {labels[weakest_key]}. "
+            f"across {n_reels} fetched reels, you spend way too long warming up before getting to the part people actually came to see."
         ),
         "brand_niche_fit": (
-            f"for a {business_type} account, {target.handle} sits at {weakest_val}% on audience & store match—hide the account name "
-            f"and this page could belong to almost any random business on the app."
+            f"your {business_type} feed sits at {weakest_val} percent on {labels[weakest_key]}, and if someone covered your profile picture they could not tell what you sell. "
+            f"across {n_reels} fetched reels, your captions and framing blend into every other random account on the feed."
         ),
         "cta_conversion": (
-            f"{target.handle} does all the filming and then forgets to give viewers a clear next step ({weakest_val}%). "
-            f"people watch, shrug, and leave without commenting, visiting your website link, or buying."
+            f"you are doing all the filming work across {n_reels} fetched reels and then vanishing right at the finish line with {weakest_val} percent on {labels[weakest_key]}. "
+            f"your videos end without telling viewers what to do next, and pairing that with {labels[second_key]} at {second_val} percent leaves easy attention sitting on the table."
         ),
     }
 
-    lead = roast_lines[weakest_key]
-    if second_val - weakest_val <= 6:
-        lead += (
-            f" pair that with {labels[second_key]} at {second_val}% and the feed has no momentum to push your posts."
-        )
+    why_it_hurts_map = {
+        "hook_strength": (
+            "on social feeds, viewers decide in the first three seconds whether to stay or swipe. "
+            "when the opening feels slow or vague, people scroll past immediately, which signals to the app to stop showing your video to new audiences."
+        ),
+        "pacing_retention": (
+            "every extra second of slow setup or dead air gives viewers an easy excuse to leave halfway through. "
+            "when people drop off early, the feed stops pushing your post, no matter how good the ending might be."
+        ),
+        "brand_niche_fit": (
+            "new visitors need to understand what your page is about in one glance. "
+            "when your captions and topics feel scattered, even people who enjoy one video have no clear reason to follow or check out what you offer."
+        ),
+        "cta_conversion": (
+            "people on social feeds rarely guess what you want them to do next unless you spell it out. "
+            "when a video ends with zero direction, viewers watch passively, forget your page five seconds later, and never comment, save, or visit your website link."
+        ),
+    }
 
-    return lead
+    para3 = (
+        f"your {labels[strongest_key]} is holding steady at {strongest_val} percent so the raw effort is clearly there, "
+        f"which honestly makes it even funnier that you are letting {labels[weakest_key]} kneecap your own reach."
+    )
+
+    return f"{para1_map[weakest_key]}\n\n{why_it_hurts_map[weakest_key]}\n\n{para3}"
 
 
 def _build_seven_day_plan(
@@ -368,39 +440,144 @@ def _build_seven_day_plan(
     weakest = ordered[0][0]
     second_weakest = ordered[1][0]
 
-    metric_tasks: dict[str, list[str]] = {
+    metric_entries: dict[str, list[tuple[str, str]]] = {
         "hook_strength": [
-            f"rewrite the first 3 seconds of your next 3 {business_type} videos with a direct question or bold claim.",
-            "reshoot 3 openings starting right in the middle of the action with large on-screen text and zero intro filler.",
+            (
+                "lead with the visual payoff",
+                f"rewrite the first 3 seconds of your next 3 {business_type} videos with a direct visual payoff and readable text so viewers stop swiping immediately.",
+            ),
+            (
+                "cut slow intro warm-ups",
+                "reshoot 3 openings starting mid-action with zero greeting so scrolling viewers get an instant reason to stay.",
+            ),
         ],
         "pacing_retention": [
-            "cut every silent pause and switch camera angles or shots every 2 seconds so viewers stay watching.",
-            "trim one long draft down to a tight 22-second story: problem in 3 seconds, proof in 12 seconds, payoff in 7 seconds.",
+            (
+                "shift framing when the point changes",
+                "cut silent pauses and switch camera framing on every new point so mid-video attention never drops off.",
+            ),
+            (
+                "trim slow setup into a tight arc",
+                "compress one long draft down to 22 seconds—problem in 3 seconds, proof in 12, payoff in 7—so more viewers finish the video.",
+            ),
         ],
         "brand_niche_fit": [
-            f"pick 3 repeatable {business_type} video formats so a brand-new viewer recognizes what you sell in one glance.",
-            f"rewrite your bio and video cover titles around one specific promise for your {business_type} customers.",
+            (
+                "lock in repeatable store formats",
+                f"pick 3 repeatable {business_type} formats so first-time viewers recognize what you sell in one glance.",
+            ),
+            (
+                "align bio and cover titles",
+                f"rewrite your bio and cover titles around one clear promise for {business_type} buyers so profile visits turn into followers.",
+            ),
         ],
         "cta_conversion": [
-            "add one clear next step at the end of every caption and video, like asking viewers to comment a word or save the post.",
-            "pin your clearest product video at the top of your profile and send commenters straight to your website link.",
+            (
+                "give one clear viewer step",
+                "end every caption and video with one simple next step like saving the post or visiting your store link so viewers act instead of scrolling.",
+            ),
+            (
+                "route top-video traffic to your store",
+                "pin your clearest product video at the top of your profile and guide commenters straight to your website link.",
+            ),
         ],
     }
 
-    plan_tasks = [
-        metric_tasks[weakest][0],
-        metric_tasks[weakest][1],
-        metric_tasks[second_weakest][0],
-        metric_tasks[second_weakest][1],
-        f"test two different 3-second openings on the same {business_type} video idea to see which keeps more people watching.",
-        "turn your most common customer question or objection into a focused 20-second reply video.",
-        f"review your 7-day reach lift and plan your next batch of posts on {JAMMIE_URL}.",
+    n_reels = len(profile.reels)
+    entries = [
+        metric_entries[weakest][0],
+        metric_entries[weakest][1],
+        metric_entries[second_weakest][0],
+        metric_entries[second_weakest][1],
+        (
+            "batch-test two opening angles ahead of time",
+            f"prepare two ready-to-approve drafts for the same {business_type} video idea across your {n_reels} reel benchmark, testing two 3-second openings instead of guessing.",
+        ),
+        (
+            "connect one buyer question to your offer",
+            "turn a real customer question into a focused 20-second reply video ending with one clear next step for your store.",
+        ),
+        (
+            "lock in your weekly draft rhythm",
+            "review your strongest opening angle from this week and organize ready-to-approve drafts for next week—though sustaining daily hook writing and store matching manually alongside a business is where most founders burn out.",
+        ),
     ]
 
     progress_steps = [60, 65, 70, 75, 80, 85, 90]
     return [
-        {"day": idx + 1, "task": task, "progress": progress_steps[idx]}
-        for idx, task in enumerate(plan_tasks)
+        {
+            "day": idx + 1,
+            "focus": focus,
+            "task": task,
+            "progress": progress_steps[idx],
+        }
+        for idx, (focus, task) in enumerate(entries)
+    ]
+
+
+def _build_problem_cards(
+    target: NormalizedTarget,
+    business_type: str,
+    profile: FetchedProfile,
+    scorecard: dict[str, int],
+) -> list[dict[str, str]]:
+    """Build one problem card per observed issue, grounded strictly in fetched data."""
+    if profile.fetch_status == "zero_reels_confirmed":
+        return [
+            {
+                "title": "zero reels posted yet",
+                "detail": (
+                    f"you asked for a reality check with 0 reels live on your {business_type} page, "
+                    "so there is no opening, pacing, or viewer response to judge yet."
+                ),
+            },
+            {
+                "title": "empty stage for new visitors",
+                "detail": (
+                    "without a single video on your page, people who land on your profile have nothing to watch, trust, or follow."
+                ),
+            },
+        ]
+
+    if profile.fetch_status in {"fetch_blocked", "blocked_by_instagram"} or not profile.reels:
+        return [
+            {
+                "title": "posts could not be read",
+                "detail": (
+                    f"{target.platform} blocked automatic reading for this link right now, so we are not going to invent problems we could not see. "
+                    "configure your fetcher key or paste a direct reel link to inspect real videos."
+                ),
+            }
+        ]
+
+    n_reels = len(profile.reels)
+    card_templates = {
+        "hook_strength": (
+            "weak opening grab",
+            f"across {n_reels} fetched reels, your opening lines do not stop thumbs in the first 3 seconds, so viewers swipe away before your point even starts.",
+        ),
+        "pacing_retention": (
+            "slow elevator pacing",
+            f"across {n_reels} fetched reels, your videos linger too long in setup before reaching the payoff, which causes people to drop off halfway through.",
+        ),
+        "brand_niche_fit": (
+            "blurry page focus",
+            f"across {n_reels} fetched reels, your captions and framing rarely signal your {business_type} offer, leaving cold viewers unsure why to follow.",
+        ),
+        "cta_conversion": (
+            "missing viewer next step",
+            f"across {n_reels} fetched reels, your videos end without telling viewers what to do next, so people watch passively and leave without acting.",
+        ),
+    }
+
+    ordered = sorted(scorecard.items(), key=lambda kv: kv[1])
+    weak_items = [(k, v) for k, v in ordered if v < 75]
+    if not weak_items:
+        weak_items = ordered[:2]
+
+    return [
+        {"title": card_templates[k][0], "detail": card_templates[k][1]}
+        for k, _ in weak_items
     ]
 
 
@@ -431,6 +608,7 @@ def build_analysis_response(
         "overall_score": overall,
         "score_verdict": compute_score_verdict(overall),
         "roast": _build_roast(target, clean_type, profile, scorecard),
+        "problem_cards": _build_problem_cards(target, clean_type, profile, scorecard),
         "scorecard": scorecard,
         "scorecard_notes": notes,
         "seven_day_plan": _build_seven_day_plan(clean_type, profile, scorecard),

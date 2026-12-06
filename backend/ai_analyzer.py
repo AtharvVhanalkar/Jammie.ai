@@ -15,6 +15,7 @@ from backend.fetcher import FetchedProfile, MAX_TOP_REELS, ReelItem
 from backend.normalizer import NormalizedTarget
 from backend.scorer import (
     JAMMIE_URL,
+    _build_problem_cards,
     build_analysis_response,
     compute_overall_score,
     compute_score_verdict,
@@ -97,6 +98,9 @@ def _build_prompt(
     weakest_metrics = [
         _PLAIN_LABELS[k] for k, _ in sorted(scorecard.items(), key=lambda kv: kv[1])[:2]
     ]
+    strongest_metric = _PLAIN_LABELS[
+        max(scorecard.items(), key=lambda kv: kv[1])[0]
+    ]
     context = {
         "social": target.handle,
         "platform": target.platform,
@@ -111,40 +115,51 @@ def _build_prompt(
         "repeated_hashtags": repeated_hashtags,
         "top_reels": reels_payload,
         "computed_scorecard": {
-            _PLAIN_LABELS[k]: v for k, v in scorecard.items()
+            _PLAIN_LABELS[k].replace("&", "and"): v for k, v in scorecard.items()
         },
-        "weakest_areas": weakest_metrics,
+        "weakest_areas": [m.replace("&", "and") for m in weakest_metrics],
+        "strongest_area": strongest_metric.replace("&", "and"),
         "evidence_baselines": default_notes,
     }
     return (
-        "You are Jammie, a chaotic, brutally honest, unhinged roast comedian dissecting a brand's short-form video feed. "
+        "You are Jammie, a chaotic, brutally honest, unhinged roast comedian dissecting a creator's short-form video feed. "
         "Return ONLY valid JSON matching this exact schema:\n"
         "{\n"
-        '  "roast": "<3-4 punchy, high-impact lines separated by newlines (\\n\\n), packed with absurd metaphors, dramatic exaggerations, and razor-sharp punchlines grounded in real receipts from INPUT>",\n'
+        '  "roast": "<3 short, punchy paragraphs separated by blank lines (\\n\\n), totaling roughly 110-150 words>",\n'
+        '  "problem_cards": [\n'
+        '    {"title": "<2-5 word problem heading>", "detail": "<1-2 punchy, humorous sentences using you/your explaining what is wrong and why it hurts>"}\n'
+        "  ],\n"
         '  "scorecard_notes": {\n'
         '    "hook_strength": "<1 simple sentence about first 3 seconds attention>",\n'
         '    "pacing_retention": "<1 simple sentence about watch-through flow>",\n'
-        '    "brand_niche_fit": "<1 simple sentence about audience & store match>",\n'
+        '    "brand_niche_fit": "<1 simple sentence about audience and store match>",\n'
         '    "cta_conversion": "<1 simple sentence about clear next step for viewers>"\n'
         "  },\n"
         '  "seven_day_plan": [\n'
-        '    {"day": 1, "task": "<crisp daily action in plain words>", "progress": 60},\n'
-        '    {"day": 2, "task": "<crisp daily action in plain words>", "progress": 65},\n'
-        '    {"day": 3, "task": "<crisp daily action in plain words>", "progress": 70},\n'
-        '    {"day": 4, "task": "<crisp daily action in plain words>", "progress": 75},\n'
-        '    {"day": 5, "task": "<crisp daily action in plain words>", "progress": 80},\n'
-        '    {"day": 6, "task": "<crisp daily action in plain words>", "progress": 85},\n'
-        '    {"day": 7, "task": "<closing reach review + bridge to jammie.ai>", "progress": 90}\n'
+        '    {"day": 1, "focus": "<3-6 word focus>", "task": "<1 brief, direct sentence combining the action and why it matters>", "progress": 60},\n'
+        '    {"day": 2, "focus": "<3-6 word focus>", "task": "<1 brief, direct sentence combining the action and why it matters>", "progress": 65},\n'
+        '    {"day": 3, "focus": "<3-6 word focus>", "task": "<1 brief, direct sentence combining the action and why it matters>", "progress": 70},\n'
+        '    {"day": 4, "focus": "<3-6 word focus>", "task": "<1 brief, direct sentence combining the action and why it matters>", "progress": 75},\n'
+        '    {"day": 5, "focus": "<3-6 word focus>", "task": "<1 brief, direct sentence combining the action and why it matters>", "progress": 80},\n'
+        '    {"day": 6, "focus": "<3-6 word focus>", "task": "<1 brief, direct sentence combining the action and why it matters>", "progress": 85},\n'
+        '    {"day": 7, "focus": "<3-6 word focus>", "task": "<review strongest angle, prepare weekly drafts, and note how sustaining this manual pace daily alongside running a business is where founders burn out>", "progress": 90}\n'
         "  ]\n"
         "}\n"
+        "ROAST STRUCTURE (3 DISTINCT PARAGRAPHS SEPARATED BY \\n\\n, ~110-150 WORDS TOTAL):\n"
+        "- Paragraph 1 (The Sting + Receipt): Speak directly using 'you' and 'your' (never @handle or account name), call out INPUT.weakest_areas sharply and humorously using real facts and numbers from INPUT.top_reels, with zero parentheses and writing 'and' instead of '&'.\n"
+        "- Paragraph 2 (Why It Hurts — Simple Explanation): Explain in plain, everyday language why those exact weaknesses cost real reach or interest on social feeds—such as why dragging out the first 3 seconds makes viewers swipe away or why ending without a clear next step leaves people watching and leaving without taking action.\n"
+        "- Paragraph 3 (Quick Credit + Final Jab): Give one brief nod to INPUT.strongest_area, then twist it into a sharp closing punchline about wasted momentum.\n\n"
         "STRICT RULES:\n"
-        "1. ONLY use facts, opening lines, captions, hashtags, video lengths, posting dates/gaps, and view/like/comment counts present in INPUT.\n"
-        "2. NEVER invent fake numbers, unretrieved metrics (saves, shares, watch-time, hidden reach, follower counts), or attack private personal traits outside the feed.\n"
-        "3. FORBIDDEN ABBREVIATIONS & CLICHES: Never output CTA, ROI, KPI, D2C, B2B, CTR, SEO, URL, or DM. Never use polite encouragement, corporate cushioning, or safe clichés like 'room for improvement', 'great effort', 'great start', 'consistency is key', 'with a few tweaks', or 'you have potential'. Use simple everyday English.\n"
-        "4. If INPUT.fetch_status is 'blocked_by_instagram' or 'fetch_blocked': state clearly in simple everyday words that instagram (or youtube) blocked automatic reading right now, and ask the user to either configure the reels fetcher key in .env or paste direct reel links (instagram.com/reel/...) so real video data can be analyzed. NEVER falsely claim the account has 0 reels.\n"
-        "5. If INPUT.fetch_status is 'zero_reels_confirmed': roast them hilariously for submitting an account with 0 reels posted yet, explain in scorecard_notes that 0 reels are posted yet, and build the 7-day plan starting from filming and publishing their first reel up to jammie.ai.\n"
-        "6. If INPUT.fetch_status is 'fetched': anchor every joke and punchline onto real receipts from INPUT.top_reels (exact repeated opening lines, low view-to-like ratios, awkward video lengths, long upload gaps in posting_gaps, repeated_hashtags, or ending videos with zero next step for viewers) and hammer INPUT.weakest_areas.\n"
-        "7. Format the roast into 3-4 punchy lines or short paragraphs (separated by \\n\\n) in lowercase editorial style so it reads cleanly without overflowing.\n\n"
+        "1. ALWAYS speak directly using 'you' and 'your'. NEVER write the @handle or account name inside the roast.\n"
+        "2. NEVER use parentheses '(' or ')' and NEVER use '&' (always write out 'and').\n"
+        "3. ONLY use facts, opening lines, captions, hashtags, video lengths, posting dates or gaps, and view, like, or comment counts present in INPUT. NEVER invent fake numbers or unretrieved metrics.\n"
+        "4. FORBIDDEN ABBREVIATIONS AND CLICHES: Never output CTA, ROI, KPI, D2C, B2B, CTR, SEO, URL, or DM. Never use polite cushioning or clichés like 'room for improvement', 'great effort', 'great start', 'consistency is key', or 'with a few tweaks'. Use simple everyday full-form English.\n"
+        "5. If INPUT.fetch_status is 'blocked_by_instagram' or 'fetch_blocked': state clearly in simple everyday words that instagram or youtube blocked automatic reading right now, and ask you to either configure the reels fetcher key in .env or paste direct reel links so real video data can be analyzed. NEVER falsely claim you have 0 reels.\n"
+        "6. If INPUT.fetch_status is 'zero_reels_confirmed': roast you hilariously across 3 short paragraphs for submitting an account with 0 reels posted yet, explain in scorecard_notes that 0 reels are posted yet, and build the 7-day plan starting from filming and publishing your first reel.\n"
+        "7. If INPUT.fetch_status is 'fetched': anchor every day and roast point in real observed facts from INPUT.top_reels. Across seven_day_plan, weave in turning weak openings into store-relevant hooks, connecting every video to your store or core offer with one clear viewer step, and preparing ready-to-approve drafts ahead of time to test two opening angles.\n"
+        "8. ZERO MENTION OF JAMMIE IN THE 7-DAY PLAN: Strictly NEVER mention 'Jammie', 'jammie.ai', 'sign up', 'waitlist', or tell the user to visit any website anywhere inside seven_day_plan (day 1 through day 7). On day 7, focus on reviewing the week's strongest angle and highlight that doing this daily hook writing, store matching, and draft preparation manually is where most founders burn out alongside running a business.\n"
+        "9. PROBLEM CARDS: Return one card in problem_cards per real problem observed in INPUT.top_reels and INPUT.weakest_areas (2-4 cards when reels are fetched). Each card has a short title and a brief, sharp detail using 'you'/'your' (no @handle, no parentheses, no '&', no acronyms).\n"
+        "10. Use lowercase editorial style.\n\n"
         f"INPUT:\n{json.dumps(context)}"
     )
 
@@ -176,12 +191,26 @@ def _merge_ai_output(
     normalized_plan = []
     for idx in range(7):
         item = plan[idx] if isinstance(plan[idx], dict) else {}
-        task = str(item.get("task") or "").strip()
+        task = (
+            str(item.get("task") or "")
+            .strip()
+            .replace("(", "")
+            .replace(")", "")
+            .replace("&", "and")
+        )
+        focus = (
+            str(item.get("focus") or "")
+            .strip()
+            .replace("(", "")
+            .replace(")", "")
+            .replace("&", "and")
+        )
         if not task:
             return None
         normalized_plan.append(
             {
                 "day": idx + 1,
+                "focus": focus,
                 "task": task,
                 "progress": progress_steps[idx],
             }
@@ -195,6 +224,39 @@ def _merge_ai_output(
         or reels_analyzed == 0
         else compute_overall_score(scorecard)
     )
+    clean_roast = (
+        roast.strip()
+        .replace(" & ", " and ")
+        .replace("&", " and ")
+        .replace("(", "")
+        .replace(")", "")
+    )
+
+    raw_cards = raw.get("problem_cards")
+    problem_cards: list[dict[str, str]] = []
+    if isinstance(raw_cards, list):
+        for card in raw_cards:
+            if not isinstance(card, dict):
+                continue
+            title = (
+                str(card.get("title") or "")
+                .strip()
+                .replace("&", "and")
+                .replace("(", "")
+                .replace(")", "")
+            )
+            detail = (
+                str(card.get("detail") or "")
+                .strip()
+                .replace("&", "and")
+                .replace("(", "")
+                .replace(")", "")
+            )
+            if title and detail:
+                problem_cards.append({"title": title, "detail": detail})
+    if not problem_cards:
+        problem_cards = _build_problem_cards(target, business_type, profile, scorecard)
+
     return {
         "social": target.handle,
         "type": business_type,
@@ -204,7 +266,8 @@ def _merge_ai_output(
         "zero_reels": zero_reels,
         "overall_score": overall,
         "score_verdict": compute_score_verdict(overall),
-        "roast": roast.strip(),
+        "roast": clean_roast,
+        "problem_cards": problem_cards,
         "scorecard": scorecard,
         "scorecard_notes": notes,
         "seven_day_plan": normalized_plan,

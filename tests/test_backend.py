@@ -133,6 +133,8 @@ class TopTenReelsAndAITests(unittest.TestCase):
         self.assertEqual(merged["scorecard"], scorecard)
         self.assertEqual(merged["overall_score"], compute_overall_score(scorecard))
         self.assertIn("score_verdict", merged)
+        self.assertIn("problem_cards", merged)
+        self.assertGreaterEqual(len(merged["problem_cards"]), 1)
         self.assertEqual(merged["jammie_url"], JAMMIE_URL)
         self.assertEqual(len(merged["seven_day_plan"]), 7)
         self.assertEqual(
@@ -233,7 +235,8 @@ class TopTenReelsAndAITests(unittest.TestCase):
         for note in zero_confirmed["scorecard_notes"].values():
             self.assertIn("0 reels posted yet", note.lower())
         self.assertIn("first", zero_confirmed["seven_day_plan"][0]["task"].lower())
-        self.assertIn("jammie.ai", zero_confirmed["seven_day_plan"][-1]["task"].lower())
+        self.assertNotIn("jammie", zero_confirmed["seven_day_plan"][-1]["task"].lower())
+        self.assertIn("burn out", zero_confirmed["seven_day_plan"][-1]["task"].lower())
 
         # 3. fetched with reels computes non-zero rubric scores
         fetched = build_analysis_response(
@@ -252,11 +255,18 @@ class TopTenReelsAndAITests(unittest.TestCase):
         self.assertGreater(fetched["overall_score"], 0)
 
         for res in (blocked, zero_confirmed, fetched):
+            plan_text = " ".join(
+                f"{item.get('focus', '')} {item['task']} {item.get('reason', '')}"
+                for item in res["seven_day_plan"]
+            ).lower()
+            for forbidden in ("jammie", "jammie.ai", "waitlist", "sign up"):
+                self.assertNotIn(forbidden, plan_text)
+
             combined_text = " ".join(
                 [
                     res["roast"],
                     *res["scorecard_notes"].values(),
-                    *[item["task"] for item in res["seven_day_plan"]],
+                    plan_text,
                 ]
             ).lower()
             for jargon in ("cta", "roi", "kpi", "d2c", "b2b", "ctr", "seo", "url", "dm"):

@@ -24,7 +24,7 @@
     <!-- top floating pill navbar -->
     <header class="navbar-wrap">
       <nav class="navbar-pill" aria-label="primary navigation">
-        <a href="index.html" class="brand-link" aria-label="jammie home">
+        <a href="index.html" class="brand-link" aria-label="Reality Lab home">
           <span class="brand-mark" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <rect x="6" y="4" width="12" height="3" rx="1.5" fill="#FDFBF2" />
@@ -35,8 +35,7 @@
                 stroke-linecap="round" />
             </svg>
           </span>
-          <span class="brand-name">jammie</span>
-          <span class="brand-badge">roast lab</span>
+          <span class="brand-name">Reality Lab</span>
         </a>
       </nav>
     </header>
@@ -79,48 +78,56 @@
         </section>
 
         <!-- 2. internal scorecard skeleton -->
-        <section class="skeleton-section" aria-label="internal scorecard">
+        <section class="skeleton-section" aria-label="Report Card">
           <div class="section-heading-wrap">
-            <h2 class="section-heading">internal scorecard</h2>
-            <span class="section-sub">metric-by-metric breakdown</span>
+            <h2 class="section-heading">Report Card</h2>
+            <span class="section-sub">based on your recent videos</span>
           </div>
 
           <div class="scorecard-grid">
             <button type="button" class="scorecard-item" aria-pressed="false">
               <div class="scorecard-top">
-                <span class="scorecard-label">hook strength</span>
+                <span class="scorecard-label">Hook</span>
                 <span class="scorecard-pct">--%</span>
               </div>
-              <div class="skeleton-line skeleton-line-md"></div>
+              <div class="scorecard-meter" aria-hidden="true">
+                <span class="scorecard-meter-fill"></span>
+              </div>
             </button>
 
             <button type="button" class="scorecard-item" aria-pressed="false">
               <div class="scorecard-top">
-                <span class="scorecard-label">pacing &amp; retention</span>
+                <span class="scorecard-label">Viewer Retention</span>
                 <span class="scorecard-pct">--%</span>
               </div>
-              <div class="skeleton-line skeleton-line-md"></div>
+              <div class="scorecard-meter" aria-hidden="true">
+                <span class="scorecard-meter-fill"></span>
+              </div>
             </button>
 
             <button type="button" class="scorecard-item" aria-pressed="false">
               <div class="scorecard-top">
-                <span class="scorecard-label">brand &amp; niche fit</span>
+                <span class="scorecard-label">Topic Alignment</span>
                 <span class="scorecard-pct">--%</span>
               </div>
-              <div class="skeleton-line skeleton-line-md"></div>
+              <div class="scorecard-meter" aria-hidden="true">
+                <span class="scorecard-meter-fill"></span>
+              </div>
             </button>
 
             <button type="button" class="scorecard-item" aria-pressed="false">
               <div class="scorecard-top">
-                <span class="scorecard-label">audio &amp; video quality</span>
+                <span class="scorecard-label">Viewer Action</span>
                 <span class="scorecard-pct">--%</span>
               </div>
-              <div class="skeleton-line skeleton-line-md"></div>
+              <div class="scorecard-meter" aria-hidden="true">
+                <span class="scorecard-meter-fill"></span>
+              </div>
             </button>
           </div>
 
           <div class="roast-share-row">
-            <span class="roast-share-label">share it with you competitor </span>
+            <span class="roast-share-label">share it with your competitor</span>
             <button type="button" class="share-trigger" id="share-trigger" aria-haspopup="dialog" aria-expanded="false"
               aria-controls="share-sheet">
               <svg class="share-trigger-icon" width="14" height="14" viewBox="0 0 24 24" fill="none"
@@ -450,7 +457,7 @@
         <div class="share-sheet-footer">
           <div class="share-sheet-footer-actions">
             <button type="button" class="share-sheet-native" id="share-copy-summary">
-              copy roast summary
+              copy reality check summary
             </button>
             <button type="button" class="share-sheet-native" id="share-sheet-native">
               more share options

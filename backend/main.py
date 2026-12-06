@@ -72,7 +72,7 @@ async def analyze(payload: AnalyzeRequest, request: Request) -> dict:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     clean_type = (payload.business_type or "other").strip().lower()
-    analysis_cache_key = f"analysis_v9:{target.cache_key}:{clean_type}"
+    analysis_cache_key = f"analysis_v14:{target.cache_key}:{clean_type}"
     cached_analysis = _cache.get(analysis_cache_key)
     if cached_analysis is not None:
         return cached_analysis
