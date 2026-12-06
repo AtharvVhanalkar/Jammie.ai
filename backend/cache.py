@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -11,6 +13,15 @@ from typing import Any, Optional
 
 
 DEFAULT_TTL_SECONDS = 45 * 60  # 45 minutes
+
+
+def _default_cache_path() -> Path:
+    if os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"):
+        return Path(tempfile.gettempdir()) / "rate_rost_cache.db"
+    local_dir = Path(__file__).resolve().parent
+    if os.access(local_dir, os.W_OK):
+        return local_dir / "cache.db"
+    return Path(tempfile.gettempdir()) / "rate_rost_cache.db"
 
 
 class MetadataCache:
@@ -24,7 +35,7 @@ class MetadataCache:
         self.ttl_seconds = ttl_seconds
         self._lock = threading.Lock()
         self._memory: dict[str, tuple[float, dict[str, Any]]] = {}
-        self._db_path = db_path or Path(__file__).resolve().parent / "cache.db"
+        self._db_path = db_path or _default_cache_path()
         self._init_db()
 
     def _init_db(self) -> None:
