@@ -169,3 +169,8 @@ python3 -m uvicorn backend.main:app --host 127.0.0.1 --port 4173 --reload
 # Run unit & API tests
 python3 -m unittest discover -s tests -v
 ```
+
+
+credits - Atharv Vhanalkar   
+Author - @AtharvVhanalkar
+
