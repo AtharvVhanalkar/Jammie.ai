@@ -21,7 +21,7 @@ from backend.scorer import (
     compute_score_verdict,
     score_with_rubric,
 )
-
+# nice try
 _GEMINI_ENDPOINT = (
     "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 )
